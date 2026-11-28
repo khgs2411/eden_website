@@ -67,6 +67,9 @@ export const lessonGroups = [
         kind: 'contact',
         copy: 'guestTeacher',
         href: 'https://wa.me/972549847896',
+        videos: [
+          { src: 'videos/guest-teacher-1.mp4', poster: 'videos/guest-teacher-1.jpg', width: 848, height: 444 },
+        ],
       },
       {
         id: 'private-group-contact',
@@ -76,7 +79,6 @@ export const lessonGroups = [
       },
     ],
     videos: [
-      { src: 'videos/guest-teacher-1.mp4', poster: 'videos/guest-teacher-1.jpg', width: 848, height: 444 },
       { src: 'videos/guest-teacher-2.mp4', poster: 'videos/guest-teacher-2.jpg', width: 478, height: 850 },
     ],
   },
