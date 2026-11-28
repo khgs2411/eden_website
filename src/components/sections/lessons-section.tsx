@@ -25,6 +25,7 @@ export function LessonsSection() {
       <div className="mt-14 grid gap-16 px-5">
         {lessonGroups.map((group, groupIndex) => {
           const groupTitle = t(`lessons.groups.${group.id}`)
+          const videoLabel = t(`lessons.videosCtaOverrides.${group.id}`, { defaultValue: t('lessons.videosCta', { title: groupTitle }) })
 
           return (
             <div key={group.id} id={`group-${group.id}`} data-feedback-section={`group-${group.id}`} data-feedback-label={groupTitle} className="scroll-mt-20">
@@ -35,6 +36,7 @@ export function LessonsSection() {
                 {group.lessons.map((lesson, index) => (
                   <Reveal key={lesson.id} delay={index * 80}>
                     <LessonCard lesson={lesson} index={index} />
+                    {'videos' in lesson && <LessonVideos id={lesson.id} label={videoLabel} videos={lesson.videos} />}
                   </Reveal>
                 ))}
               </div>
@@ -45,7 +47,7 @@ export function LessonsSection() {
               )}
               <LessonVideos
                 id={group.id}
-                label={t(`lessons.videosCtaOverrides.${group.id}`, { defaultValue: t('lessons.videosCta', { title: groupTitle }) })}
+                label={videoLabel}
                 videos={group.videos}
               />
             </div>
