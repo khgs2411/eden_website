@@ -12,33 +12,6 @@ export const lessonGroups = [
     id: 'vogueWorkshops',
     lessons: [
       {
-        id: 'technique-workshop-17-11',
-        date: '17.11',
-        time: '11:00 - 12:30',
-        style: 'techniqueWorkshop',
-        styleSubtitle: 'earlyBirdPrice',
-        location: 'beerYaakov',
-        signupUrl: whatsappUrl,
-      },
-      {
-        id: 'vogue-workshop-20-11',
-        date: '20.11',
-        time: '11:00 - 12:30',
-        style: 'vogueDanceWorkshop',
-        styleSubtitle: 'hipHopClubPrice',
-        location: 'shenkin17TelAviv',
-        signupUrl: 'https://wa.me/972528346012',
-      },
-      {
-        id: 'vogue-workshop-27-11',
-        date: '27.11',
-        time: '13:00 - 14:30',
-        style: 'vogueDanceWorkshop',
-        styleSubtitle: 'ramatGanResidentPrice',
-        location: 'bialik25StudioNaim',
-        signupUrl: 'https://ramat-gan.smarticket.co.il/%D7%A1%D7%93%D7%A0%D7%AA_Vogue_New_Way/?id=4534',
-      },
-      {
         id: 'vogue-workshop-6-12',
         date: '6.12',
         time: '19:45 - 21:00',
