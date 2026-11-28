@@ -34,10 +34,12 @@ export function LessonsSection() {
               </Reveal>
               <div className="grid gap-3.5">
                 {group.lessons.map((lesson, index) => (
-                  <Reveal key={lesson.id} delay={index * 80}>
-                    <LessonCard lesson={lesson} index={index} />
+                  <div key={lesson.id}>
+                    <Reveal delay={index * 80}>
+                      <LessonCard lesson={lesson} index={index} />
+                    </Reveal>
                     {'videos' in lesson && <LessonVideos id={lesson.id} label={videoLabel} videos={lesson.videos} />}
-                  </Reveal>
+                  </div>
                 ))}
               </div>
               {'notice' in group && (
