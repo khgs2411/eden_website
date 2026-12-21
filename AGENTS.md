@@ -10,6 +10,7 @@ This is a Vite + React + TypeScript marketing site. Application code lives in `s
 - `src/data/site.ts` stores lesson schedule data.
 - `src/i18n.ts` stores Hebrew, English, and Russian copy.
 - `public/assets/` contains deployable images and video assets.
+- `public/videos/` contains lesson videos and their posters. Every new video is compressed with `docs/runbooks/video-compression.md` first.
 - `supabase/` contains local Supabase config and migrations, but GitHub Pages deployment does not require Supabase env vars.
 
 ## Build, Test, and Development Commands
