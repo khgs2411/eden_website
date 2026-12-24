@@ -55,6 +55,7 @@ export const lessonGroups = [
     ],
     videos: [
       { src: 'videos/hip-hop-1.mp4', poster: 'videos/hip-hop-1.jpg', width: 848, height: 478 },
+      { src: 'videos/hip-hop-4.mp4', poster: 'videos/hip-hop-4.jpg', width: 1920, height: 1080 },
       { src: 'videos/hip-hop-2.mp4', poster: 'videos/hip-hop-2.jpg', width: 832, height: 464 },
       { src: 'videos/hip-hop-3.mp4', poster: 'videos/hip-hop-3.jpg', width: 640, height: 448 },
     ],
@@ -69,6 +70,7 @@ export const lessonGroups = [
         href: 'https://wa.me/972549847896',
         videos: [
           { src: 'videos/guest-teacher-1.mp4', poster: 'videos/guest-teacher-1.jpg', width: 848, height: 444 },
+          { src: 'videos/guest-teacher-3.mp4', poster: 'videos/guest-teacher-3.jpg', width: 1080, height: 1920 },
         ],
       },
       {
