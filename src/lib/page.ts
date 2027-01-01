@@ -1,7 +1,7 @@
 // The site's page addresses. Kept free of ClassKit imports: the public site reads it before any account code loads.
 import { useSyncExternalStore } from "react";
 
-const accountPages = ["auth", "forgot", "reset", "profile", "terms", "health"] as const;
+const accountPages = ["lessons", "auth", "forgot", "reset", "profile", "terms", "health"] as const;
 /** The console's screens; "manage" alone opens the first one. */
 const managerPages = ["manage", "manage/classes", "manage/templates", "manage/documents", "manage/settings", "manage/changes", "manage/customers", "manage/requests"] as const;
 

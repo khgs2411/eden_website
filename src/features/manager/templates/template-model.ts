@@ -1,5 +1,6 @@
 // ClassKit templates have no length of their own: it lives in a hidden number field the template declares.
 import type { ClassKitClient, ClassTemplate, CreateClassTemplateInput } from "@class-kit/react";
+import { CLASS_NOTE, TICKET_LINK } from "@/features/booking/class-fields";
 import { dayName } from "../dates";
 
 const LENGTH_KEY = "duration_minutes";
@@ -11,11 +12,16 @@ export function lengthOf(template: ClassTemplate) {
 }
 
 /** ClassKit replaces both lists whole and refuses an undeclared key, so the other fields are sent back with the length. */
-export function withLength(minutes: number, template?: ClassTemplate): Pick<CreateClassTemplateInput, "customFields" | "customDefaults"> {
-	const others = (template?.custom_fields ?? []).filter((field) => field.key !== LENGTH_KEY);
+export function withTemplateFields(minutes: number, link: string, note: string, template?: ClassTemplate): Pick<CreateClassTemplateInput, "customFields" | "customDefaults"> {
+	const others = (template?.custom_fields ?? []).filter((field) => ![LENGTH_KEY, TICKET_LINK, CLASS_NOTE].includes(field.key));
+	const defaults: Record<string, unknown> = { ...template?.custom_defaults, [LENGTH_KEY]: minutes };
+	delete defaults[TICKET_LINK];
+	delete defaults[CLASS_NOTE];
 	return {
-		customFields: [...others, { key: LENGTH_KEY, label: "Duration in minutes", type: "number", required: false, visible: false }],
-		customDefaults: { ...template?.custom_defaults, [LENGTH_KEY]: minutes },
+		customFields: [...others, { key: LENGTH_KEY, label: "Duration in minutes", type: "number", required: false, visible: false },
+			{ key: TICKET_LINK, label: "Ticket link", type: "URL", required: false, visible: true },
+			{ key: CLASS_NOTE, label: "Note", type: "text", required: false, visible: true }],
+		customDefaults: { ...defaults, ...(link ? { [TICKET_LINK]: link } : {}), ...(note ? { [CLASS_NOTE]: note } : {}) },
 	};
 }
 

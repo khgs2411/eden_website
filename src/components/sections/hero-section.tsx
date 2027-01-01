@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { CSSProperties } from 'react'
 
 import { lessonGroups } from '@/data/site'
+import { HeroTicket } from '@/features/booking/hero-ticket'
 import type { Theme } from '@/hooks/use-theme'
 import { cn } from '@/lib/utils'
 
@@ -33,20 +34,19 @@ export function HeroSection({ theme }: HeroSectionProps) {
   const nameLine = [t('hero.noLimits'), t('hero.just')].filter(Boolean).join(' ')
   const headingClassName = cn(
     'font-display font-bold uppercase leading-[0.92] tracking-[-0.035em]',
-    'text-[3.45rem]',
+    'text-[3.1rem]',
   )
   const headingWrapperClassName = cn(
     'ltr:text-left rtl:ms-auto rtl:text-right',
-    'max-w-[30rem]',
   )
   const movementLineClassName = cn(
     'brush-text leading-[0.75] text-accent-foreground',
-    'text-[3.25rem]',
+    'text-[2.9rem]',
   )
 
   return (
-    <section id="home" data-feedback-section="home" data-feedback-label={t('nav.home')} className="relative flex min-h-[700px] items-start overflow-visible px-7 pb-0 pt-52">
-      <div className="absolute inset-0 z-0 overflow-hidden">
+    <section id="home" data-feedback-section="home" data-feedback-label={t('nav.home')} className="relative flex items-start overflow-visible px-5 pb-40 pt-40">
+      <div className="absolute inset-x-0 top-0 z-0 h-[700px] overflow-hidden">
         <img
           src={`${assetBase}assets/${theme === 'dark' ? 'image_1.jpg' : 'image_3.jpg'}`}
           alt=""
@@ -58,13 +58,13 @@ export function HeroSection({ theme }: HeroSectionProps) {
         />
         <div className="absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(250,248,245,0.97)_0%,rgba(250,248,245,0.52)_34%,rgba(250,248,245,0.02)_68%),linear-gradient(180deg,rgba(250,248,245,0)_0%,rgba(250,248,245,0)_42%,rgba(250,248,245,0.82)_67%,rgba(250,248,245,1)_80%,rgba(250,248,245,1)_100%)] rtl:bg-[linear-gradient(270deg,rgba(250,248,245,0.97)_0%,rgba(250,248,245,0.52)_34%,rgba(250,248,245,0.02)_68%),linear-gradient(180deg,rgba(250,248,245,0)_0%,rgba(250,248,245,0)_42%,rgba(250,248,245,0.82)_67%,rgba(250,248,245,1)_80%,rgba(250,248,245,1)_100%)] dark:bg-[linear-gradient(90deg,rgba(0,0,0,0.96)_0%,rgba(0,0,0,0.48)_34%,rgba(0,0,0,0.04)_70%),linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0)_42%,rgba(0,0,0,0.86)_67%,rgba(0,0,0,1)_80%,rgba(0,0,0,1)_100%)] dark:rtl:bg-[linear-gradient(270deg,rgba(0,0,0,0.96)_0%,rgba(0,0,0,0.48)_34%,rgba(0,0,0,0.04)_70%),linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0)_42%,rgba(0,0,0,0.86)_67%,rgba(0,0,0,1)_80%,rgba(0,0,0,1)_100%)]" />
       </div>
-      <div className="absolute inset-x-0 bottom-0 z-[2] h-64 bg-gradient-to-b from-transparent via-background to-background" />
+      <div className="absolute inset-x-0 top-[444px] z-[2] h-64 bg-gradient-to-b from-transparent via-background to-background" />
       <div className="absolute inset-x-0 -bottom-44 z-[2] h-44 bg-background" />
 
       <div className="relative z-10 w-full">
         <div className={headingWrapperClassName}>
           <h1 className={headingClassName}>
-            <span className="whitespace-nowrap">{nameLine}</span>
+            <span className="rtl:whitespace-nowrap">{nameLine}</span>
             <br />
             <span className="mt-1 block">
               {movementLines.map((line) => (
@@ -74,9 +74,12 @@ export function HeroSection({ theme }: HeroSectionProps) {
               ))}
             </span>
           </h1>
+        </div>
+        <HeroTicket />
+        <div>
           {/* Quick jumps into each lesson group: on a long single column these beat a nav bar. */}
           {/* One line on every width: tightened to fit, and swipeable edge to edge if a language runs long. */}
-          <nav className="-mx-7 mt-9 flex gap-1 overflow-x-auto px-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={t('nav.lessons')}>
+          <nav className="-mx-5 mt-5 flex gap-1 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={t('nav.lessons')}>
             {lessonGroups.map((group) => (
               <a
                 key={group.id}

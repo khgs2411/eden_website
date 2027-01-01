@@ -306,3 +306,67 @@ body::after {
   outline-offset: -2px;
 }
 .feedback-picking [data-feedback-section]:has([data-feedback-section]:hover) { outline: none; }
+
+/* Booking. The hero ticket is the one solid block of accent on the page. */
+.admit {
+  --ink: oklch(0.16 0 0);
+  --cut: calc(100% - 6.5rem);
+  background: var(--accent-foreground);
+  color: var(--ink);
+  border-radius: 0.4rem;
+  transform: rotate(-1.5deg);
+  mask:
+    radial-gradient(circle 0.65rem at var(--cut) 0, #0000 97%, #000),
+    radial-gradient(circle 0.65rem at var(--cut) 100%, #0000 97%, #000);
+  mask-composite: intersect;
+}
+[dir="ltr"] .admit { --cut: 6.5rem; }
+.admit-plain { mask: none; }
+.admit-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0 1.1rem;
+  background: var(--ink);
+  color: oklch(0.98 0 0);
+  border-radius: 0.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admit-link { min-height: 2.75rem; font-size: 0.875rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.book-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1.25rem;
+  background: var(--accent-foreground);
+  color: oklch(0.16 0 0);
+  border: 1.5px solid var(--accent-foreground);
+  border-radius: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.book-button-line { background: transparent; color: var(--foreground); }
+.stamp {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border: 2px solid var(--accent-foreground);
+  border-radius: 0.2rem;
+  color: var(--accent-foreground);
+  font-size: 0.95rem;
+  font-weight: 700;
+  transform: rotate(-4deg);
+}
+.stamp-pending { border-style: dashed; color: var(--foreground); }
+.stamp-ink { border-color: var(--ink); color: var(--ink); }
+
+.week-turn { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; cursor: pointer; }
+.week-turn:disabled { opacity: 0.25; cursor: default; }
+.day { display: grid; min-height: 3.75rem; place-content: center; justify-items: center; gap: 0.35rem; color: var(--muted-foreground); border-bottom: 3px solid transparent; }
+.day-has { color: var(--foreground); border-bottom-color: var(--accent-foreground); cursor: pointer; }
+.day-chosen { background: var(--accent-foreground); color: oklch(0.16 0 0); }
+:is(.admit-button, .admit-link, .book-button, .week-turn, .day):focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+.quiet-link { display: flex; min-height: 2.75rem; align-items: center; color: var(--muted-foreground); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.quiet-link:hover { color: var(--foreground); }

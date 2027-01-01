@@ -1,5 +1,7 @@
 import type {
 	ClassKitClient,
+	ClassSummary,
+	CustomerRegistration,
 	ProductDocument,
 	ProductDocumentAcceptance,
 	ProductProfileResponse,
@@ -34,6 +36,12 @@ export function createFakeClassKit() {
 		changes: [] as ProductChangeRequest[],
 		changesFail: null as string | null,
 		...consoleDefaults,
+		publicClasses: [] as ClassSummary[],
+		bookingCalls: [] as string[],
+		registrations: [] as CustomerRegistration[],
+		bookingFailure: null as string | null,
+		bookingFailureCode: "bad_request" as "bad_request" | "conflict" | "customer_inactive" | "internal_error",
+		bookingLoadFails: false,
 		calls: [] as string[],
 		/** The token in the address bar when the page opens from the emailed link. */
 		resetToken: null as string | null,
@@ -53,6 +61,33 @@ export function createFakeClassKit() {
 		for (const listener of listeners) void listener(session ? "SIGNED_IN" : "SIGNED_OUT", session);
 	}
 
+	const classes: Pick<ClassKitClient["classes"], "list" | "listMyRegistrations" | "register" | "cancelRegistration"> = {
+		async list(options) {
+			state.bookingCalls.push("classes.list");
+			if (state.bookingLoadFails) return { data: null, error: { code: "internal_error", message: "Unavailable" } };
+			const range = options?.range;
+			if (!range) throw new Error("Missing class range");
+			return { data: { classes: state.publicClasses.filter((lesson) => lesson.startsAt >= range.start && lesson.startsAt < range.end) }, error: null };
+		},
+		async listMyRegistrations({ range }) {
+			return { data: { registrations: state.registrations.filter((row) => row.class.startsAt >= range.start && row.class.startsAt < range.end) }, error: null };
+		},
+		async register(classId) {
+			state.bookingCalls.push("classes.register " + classId);
+			const lesson = state.publicClasses.find((item) => item.id === classId)!;
+			if (state.bookingFailure) return { data: null, error: { code: state.bookingFailureCode, message: state.bookingFailure } };
+			const status = lesson.registrationPolicy === "auto_approve" ? "approved" : "pending";
+			const id = String(state.registrations.length + 1);
+			state.registrations.push({ id, classId, status, createdAt: new Date().toISOString(), approvedAt: null, rejectedAt: null, cancelledAt: null, canCancel: true, class: { ...lesson, lifecycleStatus: "created", templateId: null } });
+			return { data: { registration_id: id, status, stock_consumed: 0, registration: { id, class_id: classId, customer_id: "customer", user_id: state.session?.user.id ?? null, status } }, error: null };
+		},
+		async cancelRegistration(id) {
+			if (state.bookingFailure) return { data: null, error: { code: state.bookingFailureCode, message: state.bookingFailure } };
+			const row = state.registrations.find((item) => item.id === id)!;
+			row.status = "cancelled";
+			return { data: { registration_id: id, status: "cancelled", stock_consumed: 0, registration: { id, class_id: row.classId, customer_id: "customer", user_id: state.session?.user.id ?? null, status: "cancelled" } }, error: null };
+		},
+	};
 	const product: Pick<ClassKitClient["product"], "getContext"> = {
 		async getContext() {
 			await state.contextHeld;
@@ -180,6 +215,7 @@ export function createFakeClassKit() {
 		client: {
 			authStorageKey: feedbackAuthStorageKey,
 			productKey: "eden",
+			classes,
 			product,
 			profile,
 			productDocuments,

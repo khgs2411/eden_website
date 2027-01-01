@@ -36,7 +36,7 @@ Eden runs her timetable, legal documents and settings from her own site, on a co
 
 - The list shows upcoming classes by date, with a switch to past ones: date, time, name, places and state (draft, published, cancelled).
 - **New class:** from a template or from nothing. Choosing a template fills the name, place, places, length and approval rule. It is saved as a draft.
-- **Publish**, **return to draft**, **edit**, **cancel** and **delete permanently**. Cancelling asks for an optional reason and whether to show it to dancers. Only a cancelled class can be deleted. Deleting one that came from a weekly time offers to skip that date, ticked by default, and the skip is saved first, so the class isn't generated again.
+- **Publish**, **return to draft**, **edit**, **cancel** and **delete permanently**. Cancelling asks for an optional reason, kept for Eden: ClassKit shows it to nobody else. Only a cancelled class can be deleted. Deleting one that came from a weekly time offers to skip that date, ticked by default, and the skip is saved first, so the class isn't generated again.
 - A class that has started, ended or been cancelled is read-only, as ClassKit reports it.
 - **Approval rule:** every registration waits for Eden (the default), or card holders are approved at once.
 - **Times are Israel times**, whatever the device's time zone. One module converts them, across daylight-saving changes.
