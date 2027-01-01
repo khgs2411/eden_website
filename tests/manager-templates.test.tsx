@@ -1,5 +1,7 @@
 import { beforeAll, expect, test } from "bun:test";
 import { act } from "react";
+import { addDays, israelToday, weekdayOf, fromIsrael } from "../src/lib/israel-time";
+import { dayMonth } from "../src/features/manager/dates";
 import { fake, host, open, press, setupSite, submit, text, type } from "./support/app";
 import { fakeSession } from "./support/fake-class-kit";
 import { lessonOf, ruleOf, templateOf } from "./support/fake-console";
@@ -9,10 +11,10 @@ beforeAll(async () => {
 	await import("../src/features/manager/console");
 });
 
-async function openTemplates() {
+async function openTemplates(permissions = ["templates.manage", "schedules.manage", "schedules.delete", "classes.update", "classes.create"]) {
 	fake.session = fakeSession();
 	fake.canEnter = true;
-	fake.permissions = ["templates.manage", "schedules.manage", "classes.update", "classes.create"];
+	fake.permissions = permissions;
 	await open("#/manage/templates");
 }
 const openRow = () => act(async () => host.querySelector<HTMLButtonElement>("tbody button")!.click());
@@ -101,49 +103,79 @@ test("a weekly time is created on the chosen days, in Israel, with the template'
 
 test("a date is skipped or restored by pressing it, unless it already has a class", async () => {
 	fake.templates = [templateOf({ id: "bachata" })];
-	fake.schedules = [ruleOf({ id: "weekly" })];
-	fake.occurrences = [
-		{ date: "2099-01-04", skipped: false },
-		{ date: "2099-01-11", skipped: true },
-		{ date: "2099-01-18", skipped: false },
-	];
-	fake.classes = [lessonOf({ id: "made", schedule_id: "weekly", generated_for_date: "2099-01-18" })];
+	const first = israelToday();
+	const second = addDays(first, 7);
+	const third = addDays(first, 14);
+	fake.schedules = [ruleOf({ id: "weekly", starts_on: first, weekdays: [weekdayOf(first)] })];
+	fake.occurrences = [{ date: second, skipped: true }];
+	fake.classes = [lessonOf({ id: "made", schedule_id: "weekly", generated_for_date: third })];
 	await openTemplates();
 	await openRow();
-	await press("1/4");
-	await press("1/11");
-	await press("1/18");
+	await press(dayMonth(first, "en"));
+	await press(dayMonth(second, "en"));
+	await press(dayMonth(third, "en"));
 
 	expect(fake.writes).toEqual([
-		["schedules.skipDate", { scheduleId: "weekly", date: "2099-01-04" }],
-		["schedules.unskipDate", { scheduleId: "weekly", date: "2099-01-11" }],
+		["schedules.skipDate", { scheduleId: "weekly", date: first }],
+		["schedules.unskipDate", { scheduleId: "weekly", date: second }],
 	]);
 	expect(text()).toContain("There is already a class on this date.");
 });
 
-test("more classes are created, a weekly time is paused and resumed, and deleted after a warning", async () => {
+test("creating more classes counts existing and skipped occurrences across weekdays", async () => {
 	fake.templates = [templateOf({ id: "bachata" })];
-	fake.schedules = [ruleOf({ id: "weekly" })];
-	fake.classes = [lessonOf({ id: "made", schedule_id: "weekly" })];
+	fake.schedules = [ruleOf({ id: "weekly", weekdays: [0, 2] })];
+	fake.occurrences = [{ date: "2099-01-11", skipped: true }];
+	fake.classes = ["2099-01-04", "2099-01-06"].map((date) => lessonOf({
+		id: date, schedule_id: "weekly", generated_for_date: date, starts_at: fromIsrael(date, "18:30"),
+	}));
 	await openTemplates();
 	await openRow();
 	await press("Create classes");
-	await type("count", "6");
+	await type("count", "2");
 	await submit();
-	await press("Pause");
-	fake.schedules = [ruleOf({ id: "weekly", status: "paused" })];
+	expect(fake.writes).toEqual([["schedules.generate", { scheduleId: "weekly", generationCount: 5 }]]);
+	expect(fake.classes.map((lesson) => lesson.generated_for_date)).toEqual(["2099-01-04", "2099-01-06", "2099-01-13", "2099-01-18"]);
+});
+
+test("generation beyond the schedule limit creates nothing and explains why", async () => {
+	fake.templates = [templateOf({ id: "bachata" })];
+	fake.schedules = [ruleOf({ id: "weekly", ends_on: "2099-01-11" })];
 	await openTemplates();
 	await openRow();
+	await press("Create classes");
+	await type("count", "3");
+	await submit();
+	expect(fake.writes).toEqual([]);
+	expect(text()).toContain("new weekly time");
+
+	fake.schedules = [ruleOf({ id: "weekly" })];
+	fake.classes = [lessonOf({ id: "made", schedule_id: "weekly", generated_for_date: "2099-01-04", starts_at: fromIsrael("2099-01-04", "18:30") })];
+	await openTemplates();
+	await openRow();
+	await press("Create classes");
+	await type("count", "52");
+	await submit();
+	expect(fake.writes).toEqual([]);
+	expect(text()).toContain("new weekly time");
+});
+
+test("a weekly time is paused and resumed without extra classes, and deleted after a warning", async () => {
+	fake.templates = [templateOf({ id: "bachata" })];
+	fake.schedules = [ruleOf({ id: "weekly" })];
+	fake.classes = [lessonOf({ id: "made", schedule_id: "weekly", generated_for_date: "2099-01-04", starts_at: fromIsrael("2099-01-04", "18:30") })];
+	await openTemplates();
+	await openRow();
+	await press("Pause");
 	await press("Resume");
+	expect(fake.classes).toHaveLength(1);
 	await press("Delete");
 	expect(text()).toContain("Every class it created is deleted too (1)");
-	expect(fake.writes).toHaveLength(3);
+	expect(fake.writes).toHaveLength(2);
 	await submit();
-
 	expect(fake.writes).toEqual([
-		["schedules.generate", { scheduleId: "weekly", generationCount: 6 }],
 		["schedules.pause", "weekly"],
-		["schedules.update", { scheduleId: "weekly", status: "active" }],
+		["schedules.update", { scheduleId: "weekly", status: "active", generationCount: 1 }],
 		["schedules.delete", "weekly"],
 	]);
 });
@@ -157,4 +189,44 @@ test("a template is switched off after it is confirmed", async () => {
 	await submit();
 
 	expect(fake.writes).toEqual([["templates.deactivate", "bachata"]]);
+});
+
+test("template and weekly time actions are visible only with their permissions", async () => {
+	fake.templates = [templateOf({ id: "bachata" })];
+	fake.schedules = [ruleOf({ id: "weekly" })];
+	const buttons = () => [...host.querySelectorAll("button")].map((button) => button.textContent);
+	await openTemplates(["templates.manage"]);
+	await openRow();
+	expect(buttons()).not.toContain("One-off class");
+	expect(buttons()).not.toContain("New weekly time");
+	expect(buttons()).not.toContain("Create classes");
+	expect(buttons()).toContain("Edit template");
+	await openTemplates(["templates.manage", "schedules.manage"]);
+	await openRow();
+	expect(buttons()).toContain("Create classes");
+	expect(buttons()).not.toContain("Delete");
+});
+
+test("resuming refuses to publish a missing first occurrence", async () => {
+	fake.templates = [templateOf({ id: "bachata" })];
+	fake.schedules = [ruleOf({ id: "weekly", status: "paused" })];
+	await openTemplates();
+	await openRow();
+	await press("Resume");
+	expect(fake.writes).toEqual([]);
+	expect(fake.classes).toEqual([]);
+	expect(text()).toContain("first date");
+});
+
+test("creating more refuses to recreate an earlier class whose start was edited", async () => {
+	fake.templates = [templateOf({ id: "bachata" })];
+	fake.schedules = [ruleOf({ id: "weekly" })];
+	fake.classes = [lessonOf({ id: "moved", schedule_id: "weekly", generated_for_date: "2099-01-04", starts_at: fromIsrael("2099-01-04", "19:00") })];
+	await openTemplates();
+	await openRow();
+	await press("Create classes");
+	await type("count", "1");
+	await submit();
+	expect(fake.writes).toEqual([]);
+	expect(text()).toContain("start time was changed");
 });

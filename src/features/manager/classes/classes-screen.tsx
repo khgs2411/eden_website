@@ -67,9 +67,11 @@ export function ClassesScreen() {
 					<>
 						<div className="flex flex-wrap items-center justify-between gap-3">
 							<h1 className="font-display text-[2.1rem] leading-tight font-bold">{t("classes.title")}</h1>
-							<button type="button" className={buttonClass("go")} disabled={!data} onClick={() => setCreating(true)}>
-								{t("classes.new")}
-							</button>
+							{capabilities.permissions.includes("classes.create") && (
+								<button type="button" className={buttonClass("go")} disabled={!data} onClick={() => setCreating(true)}>
+									{t("classes.new")}
+								</button>
+							)}
 						</div>
 						<div className="mt-4 flex flex-wrap items-center justify-between gap-3">
 							<div className="flex gap-1.5">

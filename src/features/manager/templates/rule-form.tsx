@@ -6,13 +6,11 @@ import { dayName } from "../dates";
 import { Problem } from "../failure";
 import { TextField } from "../fields";
 import { FormDialog } from "../form-dialog";
-import { lengthOf } from "./template-model";
+import { lengthOf, MAX_GENERATION_COUNT } from "./template-model";
 
 // What the approved mockup offers.
 const DEFAULT_START = "18:30";
 const DEFAULT_COUNT = 4;
-/** The most ClassKit creates in one go. */
-export const MOST_AT_ONCE = 52;
 
 const DAYS = [0, 1, 2, 3, 4, 5, 6];
 
@@ -63,7 +61,7 @@ export function RuleForm({ template, onSaved, onClose }: { template: ClassTempla
 			<TextField label={t("fields.length")} name="minutes" type="number" min={1} max={1440} required defaultValue={lengthOf(template)} />
 			<TextField label={t("weekly.from")} name="from" type="date" required defaultValue={israelToday()} />
 			<TextField label={t("weekly.to")} name="to" type="date" />
-			<TextField label={t("weekly.count")} name="count" wide type="number" min={1} max={MOST_AT_ONCE} required defaultValue={DEFAULT_COUNT} />
+			<TextField label={t("weekly.count")} name="count" wide type="number" min={1} max={MAX_GENERATION_COUNT} required defaultValue={DEFAULT_COUNT} />
 		</FormDialog>
 	);
 }

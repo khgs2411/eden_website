@@ -18,7 +18,7 @@ type Dialog = "edit" | "cancel" | "delete" | null;
 
 export function ClassDetail({ lesson, onChanged, onDeleted }: { lesson: Lesson; onChanged: () => Promise<unknown>; onDeleted: () => Promise<unknown> }) {
 	const { t, i18n } = useTranslation("manager");
-	const { client } = useProductContext();
+	const { client, capabilities } = useProductContext();
 	const { classes, schedules } = client!.management;
 	const toast = useToast();
 	const { busy, failure, run } = useAction();
@@ -34,7 +34,10 @@ export function ClassDetail({ lesson, onChanged, onDeleted }: { lesson: Lesson; 
 		start: starts.time,
 		end: toIsrael(lesson.ends_at).time,
 	});
-	const generated = lesson.schedule_id && lesson.generated_for_date ? { scheduleId: lesson.schedule_id, date: lesson.generated_for_date } : null;
+	const generated =
+		capabilities.permissions.includes("schedules.manage") && lesson.schedule_id && lesson.generated_for_date
+			? { scheduleId: lesson.schedule_id, date: lesson.generated_for_date }
+			: null;
 	const close = () => setDialog(null);
 	const move = (action: () => Promise<unknown>, done: string) =>
 		run(async () => {
@@ -65,7 +68,7 @@ export function ClassDetail({ lesson, onChanged, onDeleted }: { lesson: Lesson; 
 				))}
 			</dl>
 			<div className="flex flex-wrap gap-2.5">
-				{stateOf(lesson) === "draft" && (
+				{stateOf(lesson) === "draft" && capabilities.permissions.includes("classes.publish") && (
 					<button
 						type="button"
 						className={buttonClass("go")}
@@ -79,7 +82,7 @@ export function ClassDetail({ lesson, onChanged, onDeleted }: { lesson: Lesson; 
 						<button type="button" className={buttonClass()} disabled={busy} onClick={() => setDialog("edit")}>
 							{t("edit")}
 						</button>
-						{stateOf(lesson) === "published" && (
+						{stateOf(lesson) === "published" && capabilities.permissions.includes("classes.draft") && (
 							<button
 								type="button"
 								className={buttonClass()}
@@ -88,12 +91,14 @@ export function ClassDetail({ lesson, onChanged, onDeleted }: { lesson: Lesson; 
 								{t("classes.toDraft")}
 							</button>
 						)}
-						<button type="button" className={buttonClass("bad")} disabled={busy} onClick={() => setDialog("cancel")}>
-							{t("classes.cancel")}
-						</button>
+						{capabilities.permissions.includes("classes.cancel") && (
+							<button type="button" className={buttonClass("bad")} disabled={busy} onClick={() => setDialog("cancel")}>
+								{t("classes.cancel")}
+							</button>
+						)}
 					</>
 				)}
-				{stateOf(lesson) === "cancelled" && (
+				{stateOf(lesson) === "cancelled" && capabilities.permissions.includes("classes.delete") && (
 					<button type="button" className={buttonClass("bad")} onClick={() => setDialog("delete")}>
 						{t("deleteForever")}
 					</button>
