@@ -1,4 +1,4 @@
-import type { ClassKitClient, ProductDocument, ProductDocumentAcceptance, ProductProfileResponse, ProductProfileUpdateResult } from "@class-kit/react";
+import type { ClassKitClient, ProductDocument, ProductDocumentAcceptance, ProductProfileResponse, ProductProfileUpdateResult, ProductChangeRequest } from "@class-kit/react";
 import type { Session } from "@supabase/supabase-js";
 import type { Acceptance } from "../../src/features/documents/use-acceptances";
 import { feedbackAuthStorageKey } from "../../src/features/feedback/activation";
@@ -22,6 +22,9 @@ export function createFakeClassKit() {
 		contextHeld: null as Promise<void> | null,
 		/** Google leaves the site before any session exists. */
 		googleLeaves: false,
+		/** The account's change requests, and the code the next call about them fails with. */
+		changes: [] as ProductChangeRequest[],
+		changesFail: null as string | null,
 		calls: [] as string[],
 		/** The token in the address bar when the page opens from the emailed link. */
 		resetToken: null as string | null,
@@ -122,13 +125,57 @@ export function createFakeClassKit() {
 		},
 	};
 
+	function refuse() {
+		// ClassKit's own message, which no page may show.
+		if (state.changesFail) throw Object.assign(new Error("ClassKit internal detail"), { code: state.changesFail });
+	}
+	const changeRequests: Pick<ClassKitClient["management"]["changeRequests"], "list" | "create" | "update" | "delete"> = {
+		async list() {
+			refuse();
+			return { requests: [...state.changes] };
+		},
+		async create(input) {
+			refuse();
+			const request = changeRequest({ id: `request-${state.changes.length + 1}`, ...input });
+			state.changes.push(request);
+			return { request };
+		},
+		async update({ requestId, ...input }) {
+			refuse();
+			const at = state.changes.findIndex((request) => request.id === requestId);
+			const request = { ...state.changes[at]!, ...input } as ProductChangeRequest;
+			state.changes[at] = request;
+			return { request };
+		},
+		async delete(requestId) {
+			refuse();
+			state.changes = state.changes.filter((request) => request.id !== requestId);
+			return { deleted: true, thread_id: requestId };
+		},
+	};
+
 	return Object.assign(state, {
-		client: { authStorageKey: feedbackAuthStorageKey, productKey: "eden", product, profile, productDocuments, auth, supabase: { auth: supabaseAuth } } as unknown as ClassKitClient,
+		client: { authStorageKey: feedbackAuthStorageKey, productKey: "eden", product, profile, productDocuments, auth, management: { changeRequests }, supabase: { auth: supabaseAuth } } as unknown as ClassKitClient,
 		setSession,
 		reset() {
 			Object.assign(state, structuredClone(defaults));
 		},
 	});
+}
+
+export function changeRequest(fields: Partial<ProductChangeRequest> & { id: string }) {
+	return {
+		thread_id: fields.id,
+		type: "feature_request",
+		status: "open",
+		title: "A request",
+		description: "A request",
+		context: {},
+		created_at: "2026-12-01T10:00:00Z",
+		attachments: [],
+		revisions: [],
+		...fields,
+	} as ProductChangeRequest;
 }
 
 export function fakeSession(id = "dancer-1") {

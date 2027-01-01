@@ -1,5 +1,5 @@
 import { Globe2, Menu, Moon, Sun, UserRound, X } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LanguageMenu } from '@/components/layout/language-menu'
@@ -17,7 +17,6 @@ type SiteHeaderProps = {
   onMenuOpenChange: (open: boolean) => void
   onThemeToggle: () => void
   theme: Theme
-  managerActions?: ReactNode
   canManage: boolean
   signedIn: boolean
   onSignOut?: () => void
@@ -29,7 +28,6 @@ export function SiteHeader({
   onMenuOpenChange,
   onThemeToggle,
   theme,
-  managerActions,
   canManage,
   signedIn,
   onSignOut,
@@ -182,7 +180,6 @@ export function SiteHeader({
                   {t('account.signOut')}
                 </button>
               )}
-              {managerActions}
             </div>
 
             <div className="grid gap-3 border-t border-border p-4">

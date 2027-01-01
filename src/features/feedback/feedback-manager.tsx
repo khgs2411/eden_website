@@ -1,30 +1,24 @@
-import type { ClassKitClient, ProductChangeRequest } from "@class-kit/react";
+import type { ClassKitClient } from "@class-kit/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { MyRequests } from "./my-requests";
 import { PickMode } from "./pick-mode";
 import { RequestSheet } from "./request-sheet";
 import type { SpotContext } from "./request-model";
 
-type Surface = { kind: "idle" } | { kind: "picking" } | { kind: "form"; context: Record<string, unknown>; request?: ProductChangeRequest; open: boolean };
+type Surface = { kind: "idle" } | { kind: "picking" } | { kind: "form"; context: Record<string, unknown>; open: boolean };
 export function FeedbackManager({
 	client,
 	userId,
 	theme,
 	menuOpen,
-	requestsOpen,
-	onCloseRequests,
 }: {
 	client: ClassKitClient;
 	userId: string;
 	theme: string;
 	menuOpen: boolean;
-	requestsOpen: boolean;
-	onCloseRequests: () => void;
 }) {
 	const { t } = useTranslation();
 	const [surface, setSurface] = useState<Surface>({ kind: "idle" });
-	const [revision, setRevision] = useState(0);
 	const button = useRef<HTMLButtonElement>(null);
 	const returnFocus = useRef<HTMLElement | null>(null);
 	const restoreFocus = useRef(false);
@@ -48,18 +42,6 @@ export function FeedbackManager({
 	}, [surface]);
 	return (
 		<>
-			{requestsOpen && (
-				<MyRequests
-					api={client.management.changeRequests}
-					revision={revision}
-					onClose={onCloseRequests}
-					onNew={start}
-					onEdit={(request) => {
-						rememberFocus();
-						setSurface(surface.kind === "form" ? { ...surface, open: true } : { kind: "form", request, context: request.context, open: true });
-					}}
-				/>
-			)}
 			<div className="pointer-events-none fixed bottom-5 left-1/2 z-30 w-full max-w-(--shell-width) -translate-x-1/2 px-5 text-end">
 				<button
 					ref={button}
@@ -75,14 +57,12 @@ export function FeedbackManager({
 				<RequestSheet
 					open={surface.open}
 					api={client.management.changeRequests}
-					draftKey={`eden-feedback:${userId}:${surface.request?.id ?? "new"}`}
-					request={surface.request}
+					draftKey={`eden-feedback:${userId}:new`}
 					context={surface.context}
 					onClose={(keepPending) => {
 						restoreFocus.current = true;
 						setSurface(keepPending ? { ...surface, open: false } : { kind: "idle" });
 					}}
-					onSaved={() => setRevision((value) => value + 1)}
 				/>
 			)}
 		</>

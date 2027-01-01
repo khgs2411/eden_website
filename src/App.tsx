@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { hasStoredSession, shouldLoadFeedback } from '@/features/feedback/activation'
 
@@ -35,16 +35,8 @@ function App() {
     }
     leftPage.current = page
   }, [page])
-  const [managerActions, setManagerActions] = useState<ReactNode>(null)
-  const onManagerActions = useCallback((actions: ReactNode) => setManagerActions(actions), [])
   const { theme, toggleTheme } = useTheme()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [requestsOpen, setRequestsOpen] = useState(false)
-  const openRequests = useCallback(() => {
-    setMenuOpen(false)
-    setRequestsOpen(true)
-  }, [])
-  const closeRequests = useCallback(() => setRequestsOpen(false), [])
   const [drawerSide, setDrawerSide] = useState<DrawerSide>(() =>
     getDrawerSide(getPreferredLocale()),
   )
@@ -101,7 +93,6 @@ function App() {
         onMenuOpenChange={setMenuOpen}
         onThemeToggle={toggleTheme}
         theme={theme}
-        managerActions={managerActions ?? undefined}
         canManage={account?.canManage ?? false}
         signedIn={account ? account.signedIn : hasStoredSession()}
         onSignOut={account?.signOut}
@@ -114,10 +105,6 @@ function App() {
             theme={theme}
             onThemeToggle={toggleTheme}
             menuOpen={menuOpen}
-            requestsOpen={requestsOpen}
-            onOpenRequests={openRequests}
-            onCloseRequests={closeRequests}
-            onManagerActions={onManagerActions}
           />
         </Suspense>
       )}

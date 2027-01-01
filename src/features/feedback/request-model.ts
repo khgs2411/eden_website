@@ -9,6 +9,18 @@ export type SpotContext = Record<string, unknown> & {
 	theme: string;
 	viewport: { width: number; height: number };
 };
+/** Where on the site a request points: a picked region, or nowhere in particular. */
+export function spotContext(element: HTMLElement | null, language: string, theme: string): SpotContext {
+	return {
+		section: element?.dataset.feedbackSection ?? null,
+		label: element?.dataset.feedbackLabel ?? null,
+		...(element?.dataset.feedbackLesson ? { lessonId: element.dataset.feedbackLesson } : {}),
+		url: window.location.href,
+		language,
+		theme,
+		viewport: { width: window.innerWidth, height: window.innerHeight },
+	};
+}
 export type Draft = { description: string; type: ProductChangeRequestType; context: Record<string, unknown> };
 export type Upload = { id: number; file: File; status: "waiting" | "uploading" | "uploaded" | "failed" };
 export const acceptedTypes = ["image/png", "image/jpeg", "image/webp", "application/pdf"];

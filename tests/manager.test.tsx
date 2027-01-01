@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
+import { act } from "react";
 import { dom } from "./support/dom";
-import { fakeSession } from "./support/fake-class-kit";
+import { changeRequest, fakeSession } from "./support/fake-class-kit";
 import { fake, host, open, press, settle, setupSite, submit, text, type } from "./support/app";
 
 setupSite();
@@ -81,4 +82,56 @@ test("only a manager's site menu links to the console", async () => {
 	asManager();
 	await open("#/profile");
 	expect((await menuLink())?.textContent).toBe("Manage");
+});
+
+async function write(value: string) {
+	const field = host.querySelector("textarea")!;
+	Object.getOwnPropertyDescriptor(dom.HTMLTextAreaElement.prototype, "value")!.set!.call(field, value);
+	await act(async () => {
+		field.dispatchEvent(new dom.Event("input", { bubbles: true }) as unknown as Event);
+	});
+}
+async function openChanges() {
+	asManager();
+	fake.session = fakeSession();
+	await open("#/manage");
+}
+
+test("change requests are listed, written and edited in the console", async () => {
+	await openChanges();
+	expect(text()).toContain("No requests yet");
+	await press("New request");
+	await write("A bigger timetable");
+	await submit();
+	expect(fake.changes.map((request) => request.description)).toEqual(["A bigger timetable"]);
+	await press("Close");
+	await press("A bigger timetable");
+	await press("Edit");
+	await write("A smaller timetable");
+	await submit();
+	await press("Close");
+	expect(fake.changes.map((request) => request.description)).toEqual(["A smaller timetable"]);
+	expect(host.querySelector("h2")?.textContent).toBe("A smaller timetable");
+});
+
+test("a failed load or delete says so in the console's words and can be tried again; a delete is confirmed first", async () => {
+	fake.changes = [changeRequest({ id: "request-1", title: "Old video" })];
+	fake.changesFail = "internal_error";
+	await openChanges();
+	expect(text()).toContain("couldn't load");
+	expect(text()).not.toContain("internal detail");
+	fake.changesFail = null;
+	await press("Try again");
+	await press("Old video");
+	await press("Delete");
+	expect(fake.changes).toHaveLength(1);
+	fake.changesFail = "forbidden";
+	await press("Delete");
+	expect(host.querySelector("dialog")?.textContent).toContain("isn't allowed");
+	expect(fake.changes).toHaveLength(1);
+	fake.changesFail = null;
+	await press("Delete");
+	expect(fake.changes).toHaveLength(0);
+	expect(text()).toContain("Request deleted");
+	expect(text()).toContain("No requests yet");
 });
