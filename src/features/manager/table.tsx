@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export type Column<Row> = { key: string; label: string; wideOnly?: boolean; cell: (row: Row) => ReactNode };
 
-/** A list whose rows open a detail. The first cell is the row's button, for the keyboard. */
+/** A list of rows. With `onSelect` a row opens a detail, and its first cell is its button for the keyboard. */
 export function Table<Row extends { id: string }>({
 	columns,
 	rows,
@@ -14,7 +14,7 @@ export function Table<Row extends { id: string }>({
 	columns: Column<Row>[];
 	rows: Row[];
 	selected?: string;
-	onSelect: (row: Row) => void;
+	onSelect?: (row: Row) => void;
 	/** A heading above each run of rows that share it. */
 	group?: (row: Row) => string;
 }) {
@@ -42,7 +42,9 @@ export function Table<Row extends { id: string }>({
 								</th>
 							</tr>
 						)}
-						<tr className={cn("cursor-pointer hover:bg-muted", row.id === selected && "bg-muted")} onClick={() => onSelect(row)}>
+						<tr
+							className={cn(onSelect && "cursor-pointer hover:bg-muted", row.id === selected && "bg-muted")}
+							onClick={onSelect && (() => onSelect(row))}>
 							{columns.map((column, index) => (
 								<td
 									key={column.key}
@@ -51,7 +53,7 @@ export function Table<Row extends { id: string }>({
 										index === 0 && row.id === selected && "border-s-4 border-s-accent-foreground",
 										hidden(column),
 									)}>
-									{index === 0 ? (
+									{index === 0 && onSelect ? (
 										<button
 											type="button"
 											aria-current={row.id === selected || undefined}

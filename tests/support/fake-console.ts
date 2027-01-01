@@ -11,6 +11,10 @@ export const consoleDefaults = {
 	schedules: [] as Rule[],
 	/** The dates a weekly time's preview answers with. */
 	occurrences: [] as { date: string; skipped: boolean }[],
+	/** The saved drafts, by "type:locale", and the published version's id for each. */
+	drafts: {} as Record<string, { revision: number; title: string; content_markdown: string; effective_at: null }>,
+	published: {} as Record<string, string>,
+	users: [] as { user_id: string; email: string; display_name: string | null; role: string; scope: string }[],
 	/** Every write asked for, in order, refused ones too. */
 	writes: [] as [call: string, input: unknown][],
 	/** The code a call fails with, by its name. */
@@ -112,7 +116,51 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		unskipDate: (input) => noted<Answer<"unskipDate">>("schedules.unskipDate", input),
 	};
 
-	return { classes, templates, schedules };
+	type Documents = Management["productDocuments"];
+	const productDocuments: Pick<Documents, "getDraft" | "saveDraft" | "publishDraft" | "listVersions" | "getVersion"> = {
+		async getDraft(type, options) {
+			const key = `${type}:${options.locale}`;
+			return { draft: state.drafts[key] ?? null, active_version_id: state.published[key] ?? null } as Awaited<ReturnType<Documents["getDraft"]>>;
+		},
+		async saveDraft(input) {
+			write("documents.saveDraft", input);
+			const key = `${input.documentType}:${input.locale}`;
+			const draft = { revision: (input.expectedRevision ?? 0) + 1, title: input.title, content_markdown: input.contentMarkdown, effective_at: null };
+			state.drafts[key] = draft;
+			return { draft } as unknown as Awaited<ReturnType<Documents["saveDraft"]>>;
+		},
+		async publishDraft(input) {
+			write("documents.publishDraft", input);
+			delete state.drafts[`${input.documentType}:${input.locale}`];
+			return {} as Awaited<ReturnType<Documents["publishDraft"]>>;
+		},
+		async listVersions(type, options) {
+			const id = state.published[`${type}:${options.locale}`];
+			const versions = id ? [{ id, version: 1, is_active: true, published_at: "2026-12-01T10:00:00Z" }] : [];
+			return { versions, active_version_id: id ?? null } as unknown as Awaited<ReturnType<Documents["listVersions"]>>;
+		},
+		async getVersion() {
+			return { version: { title: "Published title", content_markdown: "Published text" } } as Awaited<ReturnType<Documents["getVersion"]>>;
+		},
+	};
+	let cutoff = 12;
+	const product: Pick<Management["product"], "getCancellationPolicy" | "updateCancellationPolicy"> = {
+		async getCancellationPolicy() {
+			return { registration_cancellation_cutoff_hours: cutoff };
+		},
+		async updateCancellationPolicy(input) {
+			write("product.updateCancellationPolicy", input);
+			cutoff = input.registrationCancellationCutoffHours;
+			return { registration_cancellation_cutoff_hours: cutoff };
+		},
+	};
+	const users: Pick<Management["users"], "list"> = {
+		async list() {
+			return { users: state.users } as unknown as Awaited<ReturnType<Management["users"]["list"]>>;
+		},
+	};
+
+	return { classes, templates, schedules, productDocuments, product, users };
 }
 
 export function lessonOf(fields: Partial<Lesson> & { id: string }) {

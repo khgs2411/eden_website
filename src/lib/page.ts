@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 
 const accountPages = ["auth", "forgot", "reset", "profile", "terms", "health"] as const;
 /** The console's screens; "manage" alone opens the first one. */
-const managerPages = ["manage", "manage/classes", "manage/templates", "manage/changes"] as const;
+const managerPages = ["manage", "manage/classes", "manage/templates", "manage/documents", "manage/settings", "manage/changes"] as const;
 
 export type AccountPageName = (typeof accountPages)[number];
 export type ManagerPage = (typeof managerPages)[number];
@@ -38,3 +38,32 @@ function subscribe(onChange: () => void) {
 	window.addEventListener("hashchange", onChange);
 	return () => window.removeEventListener("hashchange", onChange);
 }
+
+// What asks before an address change, while something unsaved is on screen.
+let guard: { confirm: () => boolean; hash: string } | null = null;
+
+// Registered before any subscriber, so a refused change never reaches the page.
+window.addEventListener("hashchange", (event) => {
+	if (!guard || window.location.hash === guard.hash) return;
+	if (guard.confirm()) {
+		guard = null;
+		return;
+	}
+	event.stopImmediatePropagation();
+	window.history.replaceState(null, "", guard.hash || window.location.pathname + window.location.search);
+});
+
+/** Asks `confirm` before another address is shown or the tab closed. Returns how to stop asking. */
+export function guardLeaving(confirm: () => boolean) {
+	const mine = { confirm, hash: window.location.hash };
+	guard = mine;
+	const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+	window.addEventListener("beforeunload", warn);
+	return () => {
+		if (guard === mine) guard = null;
+		window.removeEventListener("beforeunload", warn);
+	};
+}
+
+/** Whether what is on screen may be left, for a change the address doesn't show. */
+export const mayLeave = () => !guard || guard.confirm();
