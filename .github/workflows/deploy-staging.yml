@@ -1,0 +1,63 @@
+name: Deploy staging preview
+
+on:
+  push:
+    branches:
+      - staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-preview
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Configure SSH for private dependencies
+        env:
+          CLASS_KIT_SDK_DEPLOY_KEY: ${{ secrets.CLASS_KIT_SDK_DEPLOY_KEY }}
+        run: |
+          test -n "$CLASS_KIT_SDK_DEPLOY_KEY" || { echo "CLASS_KIT_SDK_DEPLOY_KEY secret is not set"; exit 1; }
+          mkdir -p ~/.ssh
+          printf '%s\n' "$CLASS_KIT_SDK_DEPLOY_KEY" > ~/.ssh/class_kit_sdk
+          chmod 600 ~/.ssh/class_kit_sdk
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          git config --global core.sshCommand "ssh -i ~/.ssh/class_kit_sdk -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Prepare the preview
+        run: bun scripts/prepare-staging.ts
+
+      # gh-pages holds only the latest build, so each publish replaces its history.
+      - name: Publish to the staging repository
+        env:
+          STAGING_PAGES_DEPLOY_KEY: ${{ secrets.STAGING_PAGES_DEPLOY_KEY }}
+        working-directory: dist
+        run: |
+          test -n "$STAGING_PAGES_DEPLOY_KEY" || { echo "STAGING_PAGES_DEPLOY_KEY secret is not set"; exit 1; }
+          printf '%s\n' "$STAGING_PAGES_DEPLOY_KEY" > ~/.ssh/staging_pages
+          chmod 600 ~/.ssh/staging_pages
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/staging_pages -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          git init --quiet --initial-branch=gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit --quiet -m "Publish staging preview from $GITHUB_SHA"
+          git push --force git@github.com:khgs2411/eden_website_staging.git gh-pages
