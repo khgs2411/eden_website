@@ -9,6 +9,8 @@ Object.assign(globalThis, {
 	Element: dom.Element,
 	Node: dom.Node,
 	Event: dom.Event,
+	// Bun's own FormData reads nothing from a form.
+	FormData: dom.FormData,
 	MouseEvent: dom.MouseEvent,
 	KeyboardEvent: dom.KeyboardEvent,
 	MutationObserver: dom.MutationObserver,

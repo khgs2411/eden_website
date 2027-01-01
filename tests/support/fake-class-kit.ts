@@ -1,7 +1,15 @@
-import type { ClassKitClient, ProductDocument, ProductDocumentAcceptance, ProductProfileResponse, ProductProfileUpdateResult, ProductChangeRequest } from "@class-kit/react";
+import type {
+	ClassKitClient,
+	ProductDocument,
+	ProductDocumentAcceptance,
+	ProductProfileResponse,
+	ProductProfileUpdateResult,
+	ProductChangeRequest,
+} from "@class-kit/react";
 import type { Session } from "@supabase/supabase-js";
 import type { Acceptance } from "../../src/features/documents/use-acceptances";
 import { feedbackAuthStorageKey } from "../../src/features/feedback/activation";
+import { consoleDefaults, createFakeConsole } from "./fake-console";
 
 type Context = Extract<Awaited<ReturnType<ClassKitClient["product"]["getContext"]>>, { error: null }>["data"];
 type AuthListener = Parameters<ClassKitClient["supabase"]["auth"]["onAuthStateChange"]>[0];
@@ -25,6 +33,7 @@ export function createFakeClassKit() {
 		/** The account's change requests, and the code the next call about them fails with. */
 		changes: [] as ProductChangeRequest[],
 		changesFail: null as string | null,
+		...consoleDefaults,
 		calls: [] as string[],
 		/** The token in the address bar when the page opens from the emailed link. */
 		resetToken: null as string | null,
@@ -64,7 +73,10 @@ export function createFakeClassKit() {
 		setSession(fakeSession());
 		return { error: null };
 	}
-	const auth: Pick<ClassKitClient["auth"], "signIn" | "signUp" | "signInWithGoogle" | "signOut" | "requestPasswordReset" | "completePasswordReset" | "takePasswordResetToken"> = {
+	const auth: Pick<
+		ClassKitClient["auth"],
+		"signIn" | "signUp" | "signInWithGoogle" | "signOut" | "requestPasswordReset" | "completePasswordReset" | "takePasswordResetToken"
+	> = {
 		signIn: (email) => enter(`signIn ${email}`),
 		signUp: (email) => enter(`signUp ${email}`),
 		signInWithGoogle: async () => (state.googleLeaves ? { error: null } : enter("google")),
@@ -102,7 +114,13 @@ export function createFakeClassKit() {
 			const locale = options?.locale ?? "en";
 			const version = state.documents[type]?.[locale];
 			if (!version) return { data: null, error: { code: "not_found", message: "Not found" } };
-			const document = { document_type: type, locale, version, title: type === "terms" ? "Terms of use" : "Health declaration", content_markdown: `Text of ${type} ${version}` };
+			const document = {
+				document_type: type,
+				locale,
+				version,
+				title: type === "terms" ? "Terms of use" : "Health declaration",
+				content_markdown: `Text of ${type} ${version}`,
+			};
 			return { data: { document: document as unknown as ProductDocument }, error: null };
 		},
 		async accept(type, input) {
@@ -120,7 +138,11 @@ export function createFakeClassKit() {
 		},
 		async update(input) {
 			if (state.profileSaveFails) return { data: null, error: { code: "internal_error", message: "boom" } };
-			state.profile = { display_name: input.displayName!, phone_number: input.phoneNumber ?? null, metadata: { ...state.profile.metadata, ...input.metadata } };
+			state.profile = {
+				display_name: input.displayName!,
+				phone_number: input.phoneNumber ?? null,
+				metadata: { ...state.profile.metadata, ...input.metadata },
+			};
 			return { data: {} as ProductProfileUpdateResult, error: null };
 		},
 	};
@@ -155,7 +177,16 @@ export function createFakeClassKit() {
 	};
 
 	return Object.assign(state, {
-		client: { authStorageKey: feedbackAuthStorageKey, productKey: "eden", product, profile, productDocuments, auth, management: { changeRequests }, supabase: { auth: supabaseAuth } } as unknown as ClassKitClient,
+		client: {
+			authStorageKey: feedbackAuthStorageKey,
+			productKey: "eden",
+			product,
+			profile,
+			productDocuments,
+			auth,
+			management: { changeRequests, ...createFakeConsole(state) },
+			supabase: { auth: supabaseAuth },
+		} as unknown as ClassKitClient,
 		setSession,
 		reset() {
 			Object.assign(state, structuredClone(defaults));
