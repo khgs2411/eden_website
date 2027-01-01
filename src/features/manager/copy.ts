@@ -4,6 +4,7 @@ import i18n from "@/i18n";
 const copy = {
 	he: {
 		attendance: {
+			customerUnavailable: "הלקוח/ה כבר לא זמין/ה",
 			title: "נוכחות",
 			open: "פתיחת נוכחות",
 			finish: "סיום נוכחות",
@@ -261,6 +262,7 @@ const copy = {
 	},
 	en: {
 		attendance: {
+			customerUnavailable: "Customer no longer available",
 			title: "Attendance",
 			open: "Open attendance",
 			finish: "Finish attendance",
@@ -522,6 +524,7 @@ const copy = {
 	},
 	ru: {
 		attendance: {
+			customerUnavailable: "Клиент больше недоступен",
 			title: "Посещаемость",
 			open: "Открыть посещаемость",
 			finish: "Завершить посещаемость",

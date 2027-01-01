@@ -88,15 +88,18 @@ export function Attendance({ lesson, onChanged }: { lesson: Lesson; onChanged: (
 		const customers = canReadCustomers
 			? await Promise.all(
 					[...new Set(participants.flatMap((row) => (row.customer_id ? [row.customer_id] : [])))].map((id) =>
-						api.customers.get(id).then((response) => response.customer),
+						api.customers.get(id).then((response) => response.customer).catch((error: unknown) => {
+							if ((error as { code?: string } | null)?.code === "not_found") return null;
+							throw error;
+						}),
 					),
 				)
 			: [];
 		return participants.map((row) => ({
 			...row,
-			name: row.trial_name ?? (getCustomerName(customers.find((customer) => customer.customerId === row.customer_id)) || row.customer_id || row.id),
+			name: row.trial_name ?? (getCustomerName(customers.find((customer) => customer?.customerId === row.customer_id)) || t("attendance.customerUnavailable")),
 		}));
-	}, [api, lesson.id, open, done, canReadCustomers]);
+	}, [api, lesson.id, open, done, canReadCustomers, t]);
 	const { data, failure, refresh, retry } = useLoad(load);
 	const changed = async () => {
 		await Promise.all([refresh(), onChanged(), refreshPending()]);
