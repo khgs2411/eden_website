@@ -2,6 +2,7 @@
 import type { ComponentType } from "react";
 import type { ManagerPage } from "@/lib/page";
 import { RequestsScreen } from "./requests/requests-screen";
+import { CardsScreen } from "./cards/cards-screen";
 import { CustomersScreen } from "./customers/customers-screen";
 import { ChangesScreen } from "./changes/changes-screen";
 import { ClassesScreen } from "./classes/classes-screen";
@@ -15,6 +16,7 @@ export const SCREENS: Screen[] = [
 	{ page: "manage/classes", permission: "classes.update", label: "classes.title", Component: ClassesScreen },
 	{ page: "manage/requests", permission: "registrations.manage", label: "requests.title", Component: RequestsScreen },
 	{ page: "manage/customers", permission: "customers.read", label: "customers.title", Component: CustomersScreen },
+	{ page: "manage/cards", permission: "memberships.read", label: "cards.title", Component: CardsScreen },
 	{ page: "manage/templates", permission: "templates.manage", label: "templates.title", Component: TemplatesScreen },
 	{ page: "manage/documents", permission: "product_documents.manage", label: "documents.title", Component: DocumentsScreen },
 	{ page: "manage/settings", permission: "product.cancellation_policy.update", label: "settings.title", Component: SettingsScreen },
