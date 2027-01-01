@@ -25,7 +25,7 @@ export function LessonCard({ lesson, index }: LessonCardProps) {
         href={lesson.href}
         target="_blank"
         rel="noreferrer"
-        className="group relative flex h-full flex-col overflow-hidden rounded-md border border-border/80 bg-card/82 p-5 text-start shadow-[0_10px_30px_rgba(0,0,0,0.04)] backdrop-blur transition hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-md dark:bg-card/35 "
+        className="group relative flex h-full flex-col overflow-hidden rounded-md border bg-card/82 p-5 text-start shadow-[0_10px_30px_rgba(0,0,0,0.04)] backdrop-blur transition hover:-translate-y-0.5 hover:shadow-md dark:bg-card/35 "
       >
         <span
           aria-hidden="true"
@@ -43,7 +43,7 @@ export function LessonCard({ lesson, index }: LessonCardProps) {
           </span>
         )}
         <span className="mt-3 flex-1 whitespace-pre-line text-sm font-semibold leading-6 text-muted-foreground">{copy.body}</span>
-        <span className="mt-6 inline-flex items-center gap-2 self-start rounded-sm border border-accent-foreground/65 px-4 py-2 font-display text-xs font-bold uppercase tracking-[0.1em] text-accent-foreground transition-colors group-hover:bg-accent-foreground group-hover:text-background">
+        <span className="mt-6 inline-flex items-center gap-2 self-start rounded-sm border px-4 py-2 font-display text-xs font-bold uppercase tracking-[0.1em] text-accent-foreground transition-colors group-hover:bg-accent-foreground group-hover:text-background">
           {copy.cta ?? t('lessons.signupCta')}
           <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" strokeWidth={2.4} />
         </span>
@@ -66,7 +66,7 @@ export function LessonCard({ lesson, index }: LessonCardProps) {
       href={regularLesson.signupUrl}
       target="_blank"
       rel="noreferrer"
-      className="group grid w-full grid-cols-[5.25rem_minmax(0,1fr)] rounded-xl border border-border/80 bg-card/80 text-start shadow-[0_14px_40px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-0.5 hover:border-accent-foreground/60 dark:bg-card/45"
+      className="group grid w-full grid-cols-[5.25rem_minmax(0,1fr)] rounded-xl border bg-card/80 text-start shadow-[0_14px_40px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-0.5 dark:bg-card/45"
     >
       <span className="ticket-stub relative flex flex-col items-center justify-center border-e border-dashed border-border px-2 py-5 text-center font-display">
         {'day' in regularLesson ? (

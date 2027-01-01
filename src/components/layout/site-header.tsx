@@ -62,7 +62,7 @@ export function SiteHeader({
         className={cn(
           'fixed left-1/2 top-0 z-50 w-full max-w-(--shell-width) -translate-x-1/2 transition-colors duration-200',
           isScrolled
-            ? 'border-b border-border/70 bg-background/95 shadow-sm backdrop-blur'
+            ? 'border-b bg-background/95 shadow-sm backdrop-blur'
             : 'bg-transparent',
         )}
         dir="ltr"
@@ -83,7 +83,7 @@ export function SiteHeader({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-8 opacity-70 hover:opacity-100"
+              className="size-8 text-base font-normal opacity-70 hover:opacity-100"
               aria-label={t('theme.toggle')}
               onClick={onThemeToggle}
             >
@@ -93,7 +93,7 @@ export function SiteHeader({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-9"
+              className="size-9 text-base font-normal"
               aria-label={t('menu.toggle')}
               aria-expanded={menuOpen}
               onClick={() => onMenuOpenChange(!menuOpen)}
@@ -135,6 +135,7 @@ export function SiteHeader({
                 type="button"
                 variant="ghost"
                 size="icon"
+                className="text-base font-normal"
                 aria-label={t('menu.close')}
                 onClick={() => onMenuOpenChange(false)}
               >
@@ -147,7 +148,7 @@ export function SiteHeader({
                 <a
                   key={item.key}
                   href={item.href}
-                  className="group flex items-baseline gap-3 rounded-md px-3 py-3 font-display text-3xl font-bold uppercase tracking-[0.02em] text-foreground/80 transition hover:text-accent-foreground"
+                  className="group flex items-baseline gap-3 rounded-md px-3 py-3 font-display text-3xl font-bold uppercase tracking-[0.02em] transition"
                   onClick={() => onMenuOpenChange(false)}
                 >
                   <span className="text-xs tracking-[0.3em] text-accent-foreground">{String(index + 1).padStart(2, '0')}</span>
@@ -160,7 +161,7 @@ export function SiteHeader({
                 <a
                   key={link.label}
                   href={pageHref(link.page)}
-                  className="rounded-md px-3 py-2 font-display text-sm font-bold uppercase tracking-[0.14em] text-foreground/80 transition hover:text-accent-foreground"
+                  className="rounded-md px-3 py-2 font-display text-sm font-bold uppercase tracking-[0.14em] transition"
                   onClick={() => onMenuOpenChange(false)}
                 >
                   {link.label}
@@ -193,7 +194,7 @@ export function SiteHeader({
                       key={language.code}
                       type="button"
                       variant={currentLanguage === language.code ? 'default' : 'ghost'}
-                      className="h-9 px-2 text-xs font-bold"
+                      className="h-9 px-2 text-base font-normal"
                       aria-pressed={currentLanguage === language.code}
                       onClick={() => handleLanguageChange(language.code)}
                     >
@@ -205,7 +206,7 @@ export function SiteHeader({
               <Button
                 type="button"
                 variant="outline"
-                className="h-auto w-full justify-between px-3 py-3 text-start font-display text-sm font-bold uppercase tracking-[0.14em]"
+                className="h-auto w-full justify-between border-border px-3 py-3 text-start font-display text-base font-normal uppercase tracking-[0.14em]"
                 aria-label={t('theme.toggle')}
                 aria-pressed={theme === 'dark'}
                 onClick={onThemeToggle}

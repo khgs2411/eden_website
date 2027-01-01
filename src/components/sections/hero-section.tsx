@@ -81,7 +81,7 @@ export function HeroSection({ theme }: HeroSectionProps) {
               <a
                 key={group.id}
                 href={`#group-${group.id}`}
-                className="shrink-0 whitespace-nowrap rounded-full border border-foreground/20 bg-background/40 px-2 py-1.5 font-display text-[0.62rem] font-bold uppercase tracking-[0.04em] text-foreground/85 backdrop-blur transition hover:border-accent-foreground hover:text-accent-foreground"
+                className="shrink-0 whitespace-nowrap rounded-full border bg-background/40 px-2 py-1.5 font-display text-[0.62rem] font-bold uppercase tracking-[0.04em] backdrop-blur transition"
               >
                 {t(`lessons.groupsShort.${group.id}`)}
               </a>

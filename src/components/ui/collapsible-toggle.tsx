@@ -15,7 +15,7 @@ export function CollapsibleToggle({ open, controls, onToggle, children, count }:
 	return (
 		<button
 			type="button"
-			className="group mx-auto flex w-full items-center gap-3 rounded-full border border-accent-foreground/35 bg-accent-foreground/5 py-1.5 ps-1.5 pe-4 text-start transition hover:border-accent-foreground hover:bg-accent-foreground/10"
+			className="group mx-auto flex w-full items-center gap-3 rounded-full border bg-accent-foreground/5 py-1.5 ps-1.5 pe-4 text-start transition hover:bg-accent-foreground/10"
 			aria-expanded={open}
 			aria-controls={controls}
 			onClick={onToggle}

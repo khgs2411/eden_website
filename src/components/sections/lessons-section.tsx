@@ -19,7 +19,7 @@ export function LessonsSection() {
     <section id="lessons" data-feedback-section="lessons" data-feedback-label={t('nav.lessons')} className="relative z-20 -mt-36 bg-transparent pb-16 pt-6">
       <Marquee
         items={marqueeItems}
-        className="-mx-4 -rotate-2 border-y border-accent-foreground/40 bg-background/80 py-2.5 font-display text-sm font-bold uppercase tracking-[0.3em] text-foreground/80 backdrop-blur"
+        className="-mx-4 -rotate-2 border-y bg-background/80 py-2.5 font-display text-sm font-bold uppercase tracking-[0.3em] text-foreground/80 backdrop-blur"
       />
 
       <div className="mt-14 grid gap-16 px-5">

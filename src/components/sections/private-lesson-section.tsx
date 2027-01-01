@@ -37,7 +37,7 @@ export function PrivateLessonSection() {
         <p className="mt-8 whitespace-pre-line font-display text-xl font-bold leading-snug text-foreground">{lead}</p>
       </Reveal>
 
-      <div data-feedback-section="about" data-feedback-label={t('about.title')} className="mt-6 space-y-5 border-s-2 border-accent-foreground/50 ps-4">
+      <div data-feedback-section="about" data-feedback-label={t('about.title')} className="mt-6 space-y-5 border-s-2 ps-4">
         {paragraphs.map((paragraph) => (
           <Reveal key={paragraph}>
             <p className="whitespace-pre-line text-sm font-semibold leading-7 text-foreground/80">{paragraph}</p>
@@ -48,7 +48,7 @@ export function PrivateLessonSection() {
       <Reveal>
         <a
           href="#lessons"
-          className="group mt-10 flex items-center justify-between gap-4 rounded-xl border border-accent-foreground/50 bg-accent-foreground/10 p-5 text-start transition hover:-translate-y-0.5 hover:border-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-foreground"
+          className="group mt-10 flex items-center justify-between gap-4 rounded-xl border bg-accent-foreground/10 p-5 text-start transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-foreground"
         >
           <span>
             <span className="block font-display text-lg font-bold uppercase leading-tight tracking-[0.06em]">{t('about.registrationCard.title')}</span>
