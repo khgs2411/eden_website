@@ -1,6 +1,5 @@
-import { ProductProvider, useProductContext } from "@class-kit/react";
+import { useProductContext } from "@class-kit/react";
 import { useEffect, type ReactNode } from "react";
-import { classKit } from "@/lib/class-kit";
 import { FeedbackManager } from "./feedback-manager";
 import { ManagerMenu } from "./manager-menu";
 import { SignInSheet } from "./sign-in-sheet";
@@ -15,15 +14,6 @@ export type FeedbackRootProps = {
 	onCloseManage: () => void;
 	onManagerActions: (actions: ReactNode) => void;
 };
-
-// Loaded lazily by App, so the ClassKit SDK and Supabase stay out of the public bundle.
-export default function FeedbackRoot(props: FeedbackRootProps) {
-	return (
-		<ProductProvider client={classKit}>
-			<FeedbackLayer {...props} />
-		</ProductProvider>
-	);
-}
 
 export function FeedbackLayer({ theme, menuOpen, requestsOpen, manageOpen, onOpenRequests, onCloseRequests, onCloseManage, onManagerActions }: FeedbackRootProps) {
 	const { client, session, capabilities, loading, signOut, error } = useProductContext();
