@@ -15,6 +15,13 @@ export function createFakeClassKit() {
 		/** What the next sign-in or sign-up answers with: an error message, or a thrown error. */
 		failure: null as string | Error | null,
 		revoked: false,
+		/** What ClassKit lets this account do. */
+		permissions: [] as string[],
+		canEnter: false,
+		/** The product context answers only once this settles. */
+		contextHeld: null as Promise<void> | null,
+		/** Google leaves the site before any session exists. */
+		googleLeaves: false,
 		calls: [] as string[],
 		/** The token in the address bar when the page opens from the emailed link. */
 		resetToken: null as string | null,
@@ -36,12 +43,13 @@ export function createFakeClassKit() {
 
 	const product: Pick<ClassKitClient["product"], "getContext"> = {
 		async getContext() {
+			await state.contextHeld;
 			if (state.revoked && state.session) return { data: null, error: { code: "session_revoked", message: "Session revoked" } };
 			const context = {
 				product: { product_key: "eden", name: "Eden", auth_redirects: [], ...state.product },
 				product_user: state.session ? { role: "customer", status: "active" } : null,
 				product_access: null,
-				capabilities: { permissions: [], dashboard: {} },
+				capabilities: { permissions: state.permissions, dashboard: { can_enter: state.canEnter } },
 			} as unknown as Context;
 			return { data: context, error: null };
 		},
@@ -56,7 +64,7 @@ export function createFakeClassKit() {
 	const auth: Pick<ClassKitClient["auth"], "signIn" | "signUp" | "signInWithGoogle" | "signOut" | "requestPasswordReset" | "completePasswordReset" | "takePasswordResetToken"> = {
 		signIn: (email) => enter(`signIn ${email}`),
 		signUp: (email) => enter(`signUp ${email}`),
-		signInWithGoogle: () => enter("google"),
+		signInWithGoogle: async () => (state.googleLeaves ? { error: null } : enter("google")),
 		async requestPasswordReset(input) {
 			state.resetRequests.push(input);
 			return { status: state.resetAnswer };

@@ -18,6 +18,7 @@ type SiteHeaderProps = {
   onThemeToggle: () => void
   theme: Theme
   managerActions?: ReactNode
+  canManage: boolean
   signedIn: boolean
   onSignOut?: () => void
 }
@@ -29,6 +30,7 @@ export function SiteHeader({
   onThemeToggle,
   theme,
   managerActions,
+  canManage,
   signedIn,
   onSignOut,
 }: SiteHeaderProps) {
@@ -43,6 +45,7 @@ export function SiteHeader({
   const accountPage: Page = signedIn ? 'profile' : 'auth'
   const accountLinks: { page: Page; label: string }[] = [
     { page: accountPage, label: t(signedIn ? 'account.area' : 'account.signInUp') },
+    ...(canManage ? [{ page: 'manage' as const, label: t('manage.entry') }] : []),
     { page: 'terms', label: t('documents.terms') },
     { page: 'health', label: t('documents.health') },
   ]
@@ -179,8 +182,8 @@ export function SiteHeader({
                   {t('account.signOut')}
                 </button>
               )}
+              {managerActions}
             </div>
-            {managerActions}
 
             <div className="grid gap-3 border-t border-border p-4">
               <div className="rounded-md border border-border px-3 py-3">

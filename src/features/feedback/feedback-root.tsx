@@ -2,20 +2,17 @@ import { useProductContext } from "@class-kit/react";
 import { useEffect, type ReactNode } from "react";
 import { FeedbackManager } from "./feedback-manager";
 import { ManagerMenu } from "./manager-menu";
-import { SignInSheet } from "./sign-in-sheet";
 
 export type FeedbackRootProps = {
 	theme: string;
 	menuOpen: boolean;
 	requestsOpen: boolean;
-	manageOpen: boolean;
 	onOpenRequests: () => void;
 	onCloseRequests: () => void;
-	onCloseManage: () => void;
 	onManagerActions: (actions: ReactNode) => void;
 };
 
-export function FeedbackLayer({ theme, menuOpen, requestsOpen, manageOpen, onOpenRequests, onCloseRequests, onCloseManage, onManagerActions }: FeedbackRootProps) {
+export function FeedbackLayer({ theme, menuOpen, requestsOpen, onOpenRequests, onCloseRequests, onManagerActions }: FeedbackRootProps) {
 	const { client, session, capabilities, loading, signOut, error } = useProductContext();
 	const isManager = !!client && !!session && !loading && capabilities.permissions.includes("product_change_requests.manage");
 	useEffect(() => {
@@ -35,7 +32,6 @@ export function FeedbackLayer({ theme, menuOpen, requestsOpen, manageOpen, onOpe
 					onCloseRequests={onCloseRequests}
 				/>
 			)}
-			{client && manageOpen && !isManager && <SignInSheet onClose={onCloseManage} />}
 		</>
 	);
 }

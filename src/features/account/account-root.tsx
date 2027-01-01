@@ -3,18 +3,22 @@ import { useEffect } from "react";
 import { recordSignUpTerms } from "@/features/documents/pending-terms";
 import { FeedbackLayer, type FeedbackRootProps } from "@/features/feedback/feedback-root";
 import { classKit } from "@/lib/class-kit";
-import { openPage, readPage, type Page } from "@/lib/page";
+import { ManagerGate } from "@/features/manager/manager-gate";
+import { isManagerPage, openPage, readPage, type Page } from "@/lib/page";
 import { AccountPage } from "./account-page";
 import { takeAccountSignIn } from "./oauth-return";
 
 export type AccountSession = {
 	signedIn: boolean;
 	signOut: () => Promise<void>;
+	/** May open the manager console. */
+	canManage: boolean;
 };
 
 type AccountRootProps = FeedbackRootProps & {
 	page: Page | null;
 	onSession: (session: AccountSession) => void;
+	onThemeToggle: () => void;
 };
 
 // Loaded lazily by App, so the ClassKit SDK and Supabase stay out of the public bundle.
@@ -26,20 +30,23 @@ export default function AccountRoot(props: AccountRootProps) {
 	);
 }
 
-function AccountLayer({ page, onSession, ...feedback }: AccountRootProps) {
-	const { client, session, productUser, loading, sessionErrorCode, signOut } = useProductContext();
+function AccountLayer({ page, onSession, onThemeToggle, ...feedback }: AccountRootProps) {
+	const { client, session, productUser, capabilities, loading, sessionErrorCode, signOut } = useProductContext();
 	const signedIn = !!session && !sessionErrorCode;
+	const canManage = signedIn && !loading && !!capabilities.dashboard.can_enter;
 
 	useEffect(() => {
-		// ClassKit ended the session: ask for a new sign-in. A reset link is already the way back in.
-		if (sessionErrorCode === "session_revoked" && readPage(window.location.hash) !== "reset") openPage("auth");
+		// ClassKit ended the session: ask for a new sign-in. A reset link is already the way back in, and the console asks in place.
+		const at = readPage(window.location.hash);
+		if (sessionErrorCode === "session_revoked" && at !== "reset" && !isManagerPage(at)) openPage("auth");
 	}, [sessionErrorCode]);
 
 	useEffect(() => {
 		if (loading) return;
-		onSession({ signedIn, signOut });
-		if (signedIn && takeAccountSignIn()) openPage("profile");
-	}, [loading, signedIn, signOut, onSession]);
+		onSession({ signedIn, signOut, canManage });
+		const returnTo = signedIn ? takeAccountSignIn() : null;
+		if (returnTo) openPage(returnTo);
+	}, [loading, signedIn, signOut, canManage, onSession]);
 
 	const active = !loading && signedIn && productUser?.status === "active";
 	useEffect(() => {
@@ -49,8 +56,8 @@ function AccountLayer({ page, onSession, ...feedback }: AccountRootProps) {
 
 	return (
 		<>
-			<FeedbackLayer {...feedback} />
-			{page && <AccountPage key={page} page={page} />}
+			{!isManagerPage(page) && <FeedbackLayer {...feedback} />}
+			{isManagerPage(page) ? <ManagerGate page={page} theme={feedback.theme} onThemeToggle={onThemeToggle} /> : page && <AccountPage key={page} page={page} />}
 		</>
 	);
 }

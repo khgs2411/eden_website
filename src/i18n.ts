@@ -13,6 +13,11 @@ export type LanguageCode = (typeof languages)[number]['code']
 const resources = {
 	he: {
 		translation: {
+			manage: {
+				entry: "ניהול",
+				noAccess: "לחשבון הזה אין גישה לניהול האתר.",
+				home: "לדף הבית",
+			},
 			feedback: {
 				"myRequests": "הבקשות שלי",
 				"addFiles": "הוספת קבצים",
@@ -58,9 +63,6 @@ const resources = {
 				"noSpot": "לא קשור למקום מסוים",
 				"cancel": "ביטול",
 				"footer": "תחתית האתר",
-				"signIn": "כניסה לניהול",
-				"google": "המשך עם Google",
-				"noAccess": "לחשבון הזה אין גישה לניהול האתר.",
 				"signOut": "יציאה מהחשבון",
 				"loading": "טוען…",
 				"close": "סגירה",
@@ -223,6 +225,11 @@ const resources = {
 	},
 	en: {
 		translation: {
+			manage: {
+				entry: "Manage",
+				noAccess: "This account has no access to managing the site.",
+				home: "To the home page",
+			},
 			feedback: {
 				"myRequests": "My requests",
 				"addFiles": "Add files",
@@ -268,9 +275,6 @@ const resources = {
 				"noSpot": "Not about a specific spot",
 				"cancel": "Cancel",
 				"footer": "Footer",
-				"signIn": "Manager sign-in",
-				"google": "Continue with Google",
-				"noAccess": "This account has no access to manage this site.",
 				"signOut": "Sign out",
 				"loading": "Loading…",
 				"close": "Close",
@@ -429,6 +433,11 @@ const resources = {
 	},
 	ru: {
 		translation: {
+			manage: {
+				entry: "Управление",
+				noAccess: "У этого аккаунта нет доступа к управлению сайтом.",
+				home: "На главную",
+			},
 			feedback: {
 				"myRequests": "Мои запросы",
 				"addFiles": "Добавить файлы",
@@ -474,9 +483,6 @@ const resources = {
 				"noSpot": "Не связано с конкретным местом",
 				"cancel": "Отмена",
 				"footer": "Нижняя часть сайта",
-				"signIn": "Вход для управляющего",
-				"google": "Продолжить с Google",
-				"noAccess": "У этого аккаунта нет доступа к управлению сайтом.",
 				"signOut": "Выйти",
 				"loading": "Загрузка…",
 				"close": "Закрыть",
