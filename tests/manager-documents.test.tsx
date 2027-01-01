@@ -62,6 +62,11 @@ test("a document changed elsewhere is not overwritten, and what was typed stays 
 	expect(host.querySelector("dialog")).toBeNull();
 
 	fake.drafts = { "terms:he": { ...draft, revision: 9, content_markdown: "Theirs" } };
+	dom.confirm = () => false;
+	await press("Load the newer draft");
+	await settle();
+	expect(content().value).toBe("Mine");
+
 	dom.confirm = () => true;
 	await press("Load the newer draft");
 	expect(content().value).toBe("Theirs");

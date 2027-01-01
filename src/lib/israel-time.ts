@@ -54,8 +54,8 @@ export function minutesBetween(start: string, end: string) {
 	return toMinutes(end) - toMinutes(start);
 }
 
-/** Stays within the day: a time past midnight wraps. */
+/** Stays within the day: a time past either midnight wraps. */
 export function addMinutes(time: string, minutes: number) {
-	const total = (toMinutes(time) + minutes) % 1440;
+	const total = (((toMinutes(time) + minutes) % 1440) + 1440) % 1440;
 	return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }

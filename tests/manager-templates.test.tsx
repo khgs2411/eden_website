@@ -76,6 +76,7 @@ test("a weekly time is created on the chosen days, in Israel, with the template'
 	await click('input[name="d1"]');
 	await click('input[name="d3"]');
 	await type("from", "2099-01-04");
+	await type("to", "2099-03-29");
 	await submit();
 
 	expect(fake.writes).toEqual([
@@ -88,7 +89,7 @@ test("a weekly time is created on the chosen days, in Israel, with the template'
 				recurrenceType: "weekly",
 				weekdays: [1, 3],
 				startsOn: "2099-01-04",
-				endsOn: null,
+				endsOn: "2099-03-29",
 				startTime: "18:30",
 				durationMinutes: 75,
 				timezone: "Asia/Jerusalem",
