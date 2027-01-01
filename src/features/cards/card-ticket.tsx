@@ -1,8 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Note } from "@/components/ui/note";
+import { TextLink } from "@/components/ui/page-link";
 import { useBooking } from "@/features/booking/booking-context";
 import { ISRAEL_ZONE } from "@/lib/israel-time";
+import { pageHref } from "@/lib/page";
 
 import { getCardTotal } from "./card-stock";
 
@@ -26,7 +28,7 @@ export function DancerCard() {
 	if (!card || card.kind === "loading") return <p role="status">{t("account.loading")}</p>;
 	if (card.kind === "failed") return <Note error>{t("cards.failed")} <Button variant="outline" onClick={booking?.reload}>{t("account.retry")}</Button></Note>;
 	const grant = card.grant;
-	if (!grant) return <Note>{t("cards.empty")}</Note>;
+	if (!grant) return <Note>{t("cards.empty")} <TextLink href={pageHref("pricing")}>{t("cards.prices")}</TextLink></Note>;
 	const counted = grant.remaining_stock !== null && grant.total_stock !== null;
 	return (
 		<article className="admit transform-none grid grid-cols-[6.5rem_minmax(0,1fr)]">
