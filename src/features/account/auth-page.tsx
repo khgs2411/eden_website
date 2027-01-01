@@ -9,7 +9,7 @@ import { TextLink } from "@/components/ui/page-link";
 import { PageHead } from "@/components/ui/page-head";
 import { dropSignUpTerms, holdSignUpTerms } from "@/features/documents/pending-terms";
 import { useDocument } from "@/features/documents/use-document";
-import { openPage, pageHref } from "@/lib/page";
+import { openPage, pageHref, type Page } from "@/lib/page";
 import { cn } from "@/lib/utils";
 import { rememberAccountSignIn, takeAccountSignIn } from "./oauth-return";
 import { PASSWORD_MIN_LENGTH } from "./password-rules";
@@ -24,7 +24,8 @@ const problemsByMessage: Record<string, Problem> = {
 };
 
 
-export function AuthPage() {
+/** `returnTo` is where a finished sign-in goes. */
+export function AuthPage({ returnTo = "profile" }: { returnTo?: Page }) {
 	const { t } = useTranslation();
 	const { client, product, session, loading, sessionErrorCode, refreshProductContext } = useProductContext();
 	const [tab, setTab] = useState<Tab>("signin");
@@ -37,8 +38,8 @@ export function AuthPage() {
 	const terms = useDocument("terms");
 
 	useEffect(() => {
-		if (signedIn) openPage("profile");
-	}, [signedIn]);
+		if (signedIn) openPage(returnTo);
+	}, [signedIn, returnTo]);
 
 	const signingUp = tab === "signup" && product?.auth_mode === "open";
 	// With no terms to accept, sign-up is closed.
@@ -76,13 +77,15 @@ export function AuthPage() {
 	function submit(event: FormEvent) {
 		event.preventDefault();
 		if (!client) return;
+		// A Google start that was abandoned no longer says where to go.
+		takeAccountSignIn();
 		void attempt(() => (signingUp ? client.auth.signUp(email.trim(), password) : client.auth.signIn(email.trim(), password)));
 	}
 
 	async function continueWithGoogle() {
 		if (!client) return;
 		const started = await attempt(() => {
-			rememberAccountSignIn();
+			rememberAccountSignIn(returnTo);
 			return client.auth.signInWithGoogle();
 		});
 		if (!started) takeAccountSignIn();
@@ -116,7 +119,7 @@ export function AuthPage() {
 									aria-pressed={tab === name}
 									className={cn(
 										"-mb-px border-b-2 border-transparent py-3 font-display text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground",
-										tab === name && "border-accent-foreground! text-foreground",
+										tab === name && "border-accent-foreground text-foreground",
 									)}
 									onClick={() => choose(name)}>
 									{t(name === "signin" ? "account.signInTitle" : "auth.signUpTab")}

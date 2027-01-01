@@ -12,16 +12,19 @@ export function RequestSheet({
 	context,
 	request,
 	onClose,
-	onSaved,
+	onSaved = () => {},
 	open = true,
+	Surface = FeedbackSheet,
 }: {
 	api: RequestsApi;
 	draftKey: string;
 	context: Record<string, unknown>;
 	request?: ProductChangeRequest;
 	onClose: (keepPending: boolean) => void;
-	onSaved: () => void;
+	onSaved?: () => void;
 	open?: boolean;
+	/** The dialog the form sits in. */
+	Surface?: typeof FeedbackSheet;
 }) {
 	const { t } = useTranslation();
 	const [state, dispatch] = useReducer(formTransition, undefined, (): FormState => {
@@ -63,7 +66,7 @@ export function RequestSheet({
 	const locked = state.phase !== "editing";
 	const label = typeof state.draft.context.label === "string" ? state.draft.context.label : null;
 	return (
-		<FeedbackSheet
+		<Surface
 			open={open}
 			title={t(request ? "feedback.edit" : "feedback.newRequest")}
 			onClose={() => onClose(state.phase === "saving" || (state.phase === "saved" && uploads.files.some((item) => item.status !== "uploaded")))}>
@@ -134,6 +137,6 @@ export function RequestSheet({
 					</button>
 				</form>
 			)}
-		</FeedbackSheet>
+		</Surface>
 	);
 }

@@ -1,0 +1,8 @@
+// The console's screens in menu order. A screen shows only to an account that holds its permission.
+import type { ComponentType } from "react";
+import type { ManagerPage } from "@/lib/page";
+import { ChangesScreen } from "./changes/changes-screen";
+
+export type Screen = { page: ManagerPage; permission: string; label: string; Component: ComponentType<{ theme: string }> };
+
+export const SCREENS: Screen[] = [{ page: "manage/changes", permission: "product_change_requests.manage", label: "changes.nav", Component: ChangesScreen }];

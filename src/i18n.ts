@@ -13,20 +13,12 @@ export type LanguageCode = (typeof languages)[number]['code']
 const resources = {
 	he: {
 		translation: {
+			manage: {
+				entry: "ניהול",
+				noAccess: "לחשבון הזה אין גישה לניהול האתר.",
+				home: "לדף הבית",
+			},
 			feedback: {
-				"myRequests": "הבקשות שלי",
-				"addFiles": "הוספת קבצים",
-				"delete": "מחיקה",
-				"deleteConfirm": "למחוק את הבקשה ואת כל הגרסאות שלה?",
-				"deleteError": "המחיקה נכשלה. אפשר לנסות שוב.",
-				"loadError": "לא הצלחנו לטעון את הבקשות.",
-				"empty": "אין עדיין בקשות. יש משהו שתרצי לשנות?",
-				"status": {
-					"open": "התקבל",
-					"in_progress": "בטיפול",
-					"done": "בוצע",
-					"closed": "נסגר"
-				},
 				"button": "בקשה לשינוי",
 				"newRequest": "בקשה חדשה",
 				"edit": "עריכה",
@@ -58,14 +50,8 @@ const resources = {
 				"noSpot": "לא קשור למקום מסוים",
 				"cancel": "ביטול",
 				"footer": "תחתית האתר",
-				"signIn": "כניסה לניהול",
-				"google": "המשך עם Google",
-				"noAccess": "לחשבון הזה אין גישה לניהול האתר.",
-				"signOut": "יציאה מהחשבון",
-				"loading": "טוען…",
 				"close": "סגירה",
-				"retry": "ניסיון נוסף",
-				"authError": "לא הצלחנו להשלים את הפעולה. אפשר לנסות שוב."
+				"retry": "ניסיון נוסף"
 			},
 			account: { loading: "טוען…", retry: "לנסות שוב", kicker: "החשבון שלי", button: "חשבון", signInUp: "התחברות / הרשמה", area: "האזור האישי", signOut: "התנתקות", signInTitle: "התחברות" },
 			reset: { sentTitle: "כדאי לבדוק את המייל", sent: "אם יש חשבון עם המייל הזה, שלחנו אליו קישור. הקישור תקף לשעה אחת.", back: "לחזור להתחברות", forgotIntro: "מזינים את המייל של החשבון, ואשלח קישור לבחירת סיסמה חדשה.", send: "לשלוח קישור", rateLimited: "נשלחו יותר מדי בקשות. כדאי לנסות שוב בעוד כמה דקות.", botCheckFailed: "בדיקת האבטחה לא עברה. כדאי לנסות שוב.", botCheckUnavailable: "בדיקת האבטחה לא זמינה כרגע. כדאי לרענן את הדף ולנסות שוב.", emailUnavailable: "שליחת המייל לא זמינה כרגע. כדאי לנסות מאוחר יותר.", failed: "משהו השתבש. כדאי לנסות שוב.", doneTitle: "הסיסמה נשמרה", done: "אפשר להיכנס עם הסיסמה החדשה.", signIn: "להתחברות", linkUnusable: "תוקף הקישור פג, או שכבר נעשה בו שימוש.", noLink: "כדי לבחור סיסמה חדשה צריך לפתוח את הקישור מהמייל.", newLink: "לבקש קישור חדש", resetIntro: "היא מחליפה את הקודמת, וכל החיבורים הקיימים לחשבון מתנתקים.", newPassword: "סיסמה חדשה", hint: "8 עד 72 תווים. כל אות עברית נספרת כשתיים.", repeatPassword: "הסיסמה החדשה, שוב", save: "לשמור את הסיסמה", tooShort: "הסיסמה קצרה מדי, צריך לפחות 8 תווים.", tooLong: "הסיסמה ארוכה מדי.", mismatch: "שתי הסיסמאות אינן תואמות.", kicker: "איפוס סיסמה", forgotTitle: "שכחת את הסיסמה?", resetTitle: "בחירת סיסמה חדשה" },
@@ -223,20 +209,12 @@ const resources = {
 	},
 	en: {
 		translation: {
+			manage: {
+				entry: "Manage",
+				noAccess: "This account has no access to managing the site.",
+				home: "To the home page",
+			},
 			feedback: {
-				"myRequests": "My requests",
-				"addFiles": "Add files",
-				"delete": "Delete",
-				"deleteConfirm": "Delete this request and all its revisions?",
-				"deleteError": "Could not delete the request. Please try again.",
-				"loadError": "Could not load your requests.",
-				"empty": "No requests yet. What would you like to change?",
-				"status": {
-					"open": "Received",
-					"in_progress": "Working on it",
-					"done": "Done",
-					"closed": "Closed"
-				},
 				"button": "Request a change",
 				"newRequest": "New request",
 				"edit": "Edit",
@@ -268,14 +246,8 @@ const resources = {
 				"noSpot": "Not about a specific spot",
 				"cancel": "Cancel",
 				"footer": "Footer",
-				"signIn": "Manager sign-in",
-				"google": "Continue with Google",
-				"noAccess": "This account has no access to manage this site.",
-				"signOut": "Sign out",
-				"loading": "Loading…",
 				"close": "Close",
-				"retry": "Retry",
-				"authError": "We could not complete that action. Please try again."
+				"retry": "Retry"
 			},
 			account: { loading: "Loading…", retry: "Try again", kicker: "My account", button: "Account", signInUp: "Sign in / sign up", area: "Personal area", signOut: "Sign out", signInTitle: "Sign in" },
 			reset: { sentTitle: "Check your email", sent: "If there's an account with this email, we've sent it a link. The link works for one hour.", back: "Back to sign in", forgotIntro: "Enter your account email and I'll send a link for choosing a new password.", send: "Send the link", rateLimited: "Too many requests. Try again in a few minutes.", botCheckFailed: "The security check didn't pass. Try again.", botCheckUnavailable: "The security check isn't available right now. Reload the page and try again.", emailUnavailable: "Email can't be sent right now. Try again later.", failed: "Something went wrong. Try again.", doneTitle: "Password saved", done: "You can sign in with the new password.", signIn: "Sign in", linkUnusable: "This link has expired or has already been used.", noLink: "To choose a new password, open the link in the email.", newLink: "Ask for a new link", resetIntro: "It replaces the old one, and every open session of the account is signed out.", newPassword: "New password", hint: "8 to 72 characters. Each Hebrew or Russian letter counts as two.", repeatPassword: "The new password, again", save: "Save the password", tooShort: "The password is too short: use at least 8 characters.", tooLong: "The password is too long.", mismatch: "The two passwords don't match.", kicker: "Password reset", forgotTitle: "Forgot your password?", resetTitle: "Choose a new password" },
@@ -429,20 +401,12 @@ const resources = {
 	},
 	ru: {
 		translation: {
+			manage: {
+				entry: "Управление",
+				noAccess: "У этого аккаунта нет доступа к управлению сайтом.",
+				home: "На главную",
+			},
 			feedback: {
-				"myRequests": "Мои запросы",
-				"addFiles": "Добавить файлы",
-				"delete": "Удалить",
-				"deleteConfirm": "Удалить запрос и все его версии?",
-				"deleteError": "Не удалось удалить запрос. Попробуйте снова.",
-				"loadError": "Не удалось загрузить запросы.",
-				"empty": "Запросов пока нет. Что вы хотели бы изменить?",
-				"status": {
-					"open": "Получен",
-					"in_progress": "В работе",
-					"done": "Готово",
-					"closed": "Закрыт"
-				},
 				"button": "Запросить изменение",
 				"newRequest": "Новый запрос",
 				"edit": "Изменить",
@@ -474,14 +438,8 @@ const resources = {
 				"noSpot": "Не связано с конкретным местом",
 				"cancel": "Отмена",
 				"footer": "Нижняя часть сайта",
-				"signIn": "Вход для управляющего",
-				"google": "Продолжить с Google",
-				"noAccess": "У этого аккаунта нет доступа к управлению сайтом.",
-				"signOut": "Выйти",
-				"loading": "Загрузка…",
 				"close": "Закрыть",
-				"retry": "Повторить",
-				"authError": "Не удалось выполнить действие. Попробуйте ещё раз."
+				"retry": "Повторить"
 			},
 			account: { loading: "Загрузка…", retry: "Повторить", kicker: "Мой аккаунт", button: "Аккаунт", signInUp: "Вход / регистрация", area: "Личный кабинет", signOut: "Выйти", signInTitle: "Вход" },
 			reset: { sentTitle: "Проверьте почту", sent: "Если аккаунт с таким адресом есть, мы отправили на него ссылку. Ссылка действует один час.", back: "Вернуться ко входу", forgotIntro: "Введите почту аккаунта, и я отправлю ссылку для выбора нового пароля.", send: "Отправить ссылку", rateLimited: "Слишком много запросов. Попробуйте через несколько минут.", botCheckFailed: "Проверка безопасности не пройдена. Попробуйте ещё раз.", botCheckUnavailable: "Проверка безопасности сейчас недоступна. Обновите страницу и попробуйте снова.", emailUnavailable: "Сейчас нельзя отправить письмо. Попробуйте позже.", failed: "Что-то пошло не так. Попробуйте ещё раз.", doneTitle: "Пароль сохранён", done: "Теперь можно войти с новым паролем.", signIn: "Войти", linkUnusable: "Срок действия ссылки истёк, или она уже использована.", noLink: "Чтобы выбрать новый пароль, откройте ссылку из письма.", newLink: "Запросить новую ссылку", resetIntro: "Он заменит старый, а все открытые сеансы аккаунта завершатся.", newPassword: "Новый пароль", hint: "От 8 до 72 символов. Каждая буква кириллицы или иврита считается за две.", repeatPassword: "Новый пароль ещё раз", save: "Сохранить пароль", tooShort: "Пароль слишком короткий: минимум 8 символов.", tooLong: "Пароль слишком длинный.", mismatch: "Пароли не совпадают.", kicker: "Сброс пароля", forgotTitle: "Забыли пароль?", resetTitle: "Придумайте новый пароль" },

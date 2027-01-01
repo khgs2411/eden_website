@@ -1,4 +1,4 @@
-import type { ClassKitClient, ProductDocument, ProductDocumentAcceptance, ProductProfileResponse, ProductProfileUpdateResult } from "@class-kit/react";
+import type { ClassKitClient, ProductDocument, ProductDocumentAcceptance, ProductProfileResponse, ProductProfileUpdateResult, ProductChangeRequest } from "@class-kit/react";
 import type { Session } from "@supabase/supabase-js";
 import type { Acceptance } from "../../src/features/documents/use-acceptances";
 import { feedbackAuthStorageKey } from "../../src/features/feedback/activation";
@@ -15,6 +15,16 @@ export function createFakeClassKit() {
 		/** What the next sign-in or sign-up answers with: an error message, or a thrown error. */
 		failure: null as string | Error | null,
 		revoked: false,
+		/** What ClassKit lets this account do. */
+		permissions: [] as string[],
+		canEnter: false,
+		/** The product context answers only once this settles. */
+		contextHeld: null as Promise<void> | null,
+		/** Google leaves the site before any session exists. */
+		googleLeaves: false,
+		/** The account's change requests, and the code the next call about them fails with. */
+		changes: [] as ProductChangeRequest[],
+		changesFail: null as string | null,
 		calls: [] as string[],
 		/** The token in the address bar when the page opens from the emailed link. */
 		resetToken: null as string | null,
@@ -36,12 +46,13 @@ export function createFakeClassKit() {
 
 	const product: Pick<ClassKitClient["product"], "getContext"> = {
 		async getContext() {
+			await state.contextHeld;
 			if (state.revoked && state.session) return { data: null, error: { code: "session_revoked", message: "Session revoked" } };
 			const context = {
 				product: { product_key: "eden", name: "Eden", auth_redirects: [], ...state.product },
 				product_user: state.session ? { role: "customer", status: "active" } : null,
 				product_access: null,
-				capabilities: { permissions: [], dashboard: {} },
+				capabilities: { permissions: state.permissions, dashboard: { can_enter: state.canEnter } },
 			} as unknown as Context;
 			return { data: context, error: null };
 		},
@@ -56,7 +67,7 @@ export function createFakeClassKit() {
 	const auth: Pick<ClassKitClient["auth"], "signIn" | "signUp" | "signInWithGoogle" | "signOut" | "requestPasswordReset" | "completePasswordReset" | "takePasswordResetToken"> = {
 		signIn: (email) => enter(`signIn ${email}`),
 		signUp: (email) => enter(`signUp ${email}`),
-		signInWithGoogle: () => enter("google"),
+		signInWithGoogle: async () => (state.googleLeaves ? { error: null } : enter("google")),
 		async requestPasswordReset(input) {
 			state.resetRequests.push(input);
 			return { status: state.resetAnswer };
@@ -114,13 +125,57 @@ export function createFakeClassKit() {
 		},
 	};
 
+	function refuse() {
+		// ClassKit's own message, which no page may show.
+		if (state.changesFail) throw Object.assign(new Error("ClassKit internal detail"), { code: state.changesFail });
+	}
+	const changeRequests: Pick<ClassKitClient["management"]["changeRequests"], "list" | "create" | "update" | "delete"> = {
+		async list() {
+			refuse();
+			return { requests: [...state.changes] };
+		},
+		async create(input) {
+			refuse();
+			const request = changeRequest({ id: `request-${state.changes.length + 1}`, ...input });
+			state.changes.push(request);
+			return { request };
+		},
+		async update({ requestId, ...input }) {
+			refuse();
+			const at = state.changes.findIndex((request) => request.id === requestId);
+			const request = { ...state.changes[at]!, ...input } as ProductChangeRequest;
+			state.changes[at] = request;
+			return { request };
+		},
+		async delete(requestId) {
+			refuse();
+			state.changes = state.changes.filter((request) => request.id !== requestId);
+			return { deleted: true, thread_id: requestId };
+		},
+	};
+
 	return Object.assign(state, {
-		client: { authStorageKey: feedbackAuthStorageKey, productKey: "eden", product, profile, productDocuments, auth, supabase: { auth: supabaseAuth } } as unknown as ClassKitClient,
+		client: { authStorageKey: feedbackAuthStorageKey, productKey: "eden", product, profile, productDocuments, auth, management: { changeRequests }, supabase: { auth: supabaseAuth } } as unknown as ClassKitClient,
 		setSession,
 		reset() {
 			Object.assign(state, structuredClone(defaults));
 		},
 	});
+}
+
+export function changeRequest(fields: Partial<ProductChangeRequest> & { id: string }) {
+	return {
+		thread_id: fields.id,
+		type: "feature_request",
+		status: "open",
+		title: "A request",
+		description: "A request",
+		context: {},
+		created_at: "2026-12-01T10:00:00Z",
+		attachments: [],
+		revisions: [],
+		...fields,
+	} as ProductChangeRequest;
 }
 
 export function fakeSession(id = "dancer-1") {

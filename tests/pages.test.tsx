@@ -54,7 +54,7 @@ test("the header and menu follow the session", async () => {
 
 test("a sign-in started on an account page returns to the personal area", async () => {
 	const { rememberAccountSignIn } = await import("../src/features/account/oauth-return");
-	rememberAccountSignIn();
+	rememberAccountSignIn("profile");
 	fake.acceptances.push({ documentType: "terms", documentLocale: "en", documentVersion: 1, context: "signup" });
 	// Supabase has taken its tokens out of the address by the time the session is known.
 	fake.setSession(fakeSession());
