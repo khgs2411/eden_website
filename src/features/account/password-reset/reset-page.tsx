@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Note } from "@/components/ui/note";
+import { ButtonLink } from "@/components/ui/page-link";
 import { PageHead } from "@/components/ui/page-head";
 import { pageHref } from "@/lib/page";
 import { findPasswordProblem, type PasswordProblem } from "../password-rules";
@@ -56,9 +57,7 @@ export function ResetPage() {
 		return (
 			<>
 				<PageHead key={step} kicker={kicker} title={t("reset.doneTitle")} subtitle={t("reset.done")} />
-				<Button asChild className="h-11 w-full">
-					<a href={pageHref("auth")}>{t("reset.signIn")}</a>
-				</Button>
+				<ButtonLink href={pageHref("auth")}>{t("reset.signIn")}</ButtonLink>
 			</>
 		);
 	}
@@ -67,9 +66,7 @@ export function ResetPage() {
 			<>
 				<PageHead key={step} kicker={kicker} title={t("reset.resetTitle")} />
 				<Note error>{t(`reset.${step}`)}</Note>
-				<Button asChild className="h-11 w-full">
-					<a href={pageHref("forgot")}>{t("reset.newLink")}</a>
-				</Button>
+				<ButtonLink href={pageHref("forgot")}>{t("reset.newLink")}</ButtonLink>
 			</>
 		);
 	}

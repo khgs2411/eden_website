@@ -2,6 +2,7 @@ import { useProductContext } from "@class-kit/react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Note } from "@/components/ui/note";
+import { ButtonLink } from "@/components/ui/page-link";
 import { PageHead } from "@/components/ui/page-head";
 import { AcceptDocument } from "@/features/documents/accept-document";
 import { HealthDeclaration } from "@/features/documents/health-declaration";
@@ -26,9 +27,7 @@ export function ProfilePage() {
 		return (
 			<>
 				<PageHead kicker={t("account.area")} title={t("profile.signedOut")} />
-				<Button asChild className="h-11 w-full">
-					<a href={pageHref("auth")}>{t("account.signInTitle")}</a>
-				</Button>
+				<ButtonLink href={pageHref("auth")}>{t("account.signInTitle")}</ButtonLink>
 			</>
 		);
 	}

@@ -1,3 +1,4 @@
+import { TextLink } from "@/components/ui/page-link";
 type ConsentProps = {
 	checked: boolean;
 	onChange: (checked: boolean) => void;
@@ -14,9 +15,9 @@ export function Consent({ checked, onChange, before, linkHref, linkText, after }
 			<input type="checkbox" className="mt-0.5 size-[18px] shrink-0 accent-[var(--accent-foreground)]" checked={checked} onChange={(event) => onChange(event.target.checked)} />
 			<span>
 				{before}{" "}
-				<a href={linkHref} target="_blank" rel="noopener" className="text-accent-foreground underline">
+				<TextLink href={linkHref} target="_blank" rel="noopener">
 					{linkText}
-				</a>
+				</TextLink>
 				{after}
 			</span>
 		</label>

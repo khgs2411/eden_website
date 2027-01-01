@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Note } from "@/components/ui/note";
+import { TextLink } from "@/components/ui/page-link";
 import { PageHead } from "@/components/ui/page-head";
 import { pageHref } from "@/lib/page";
 import { useTurnstile } from "./use-turnstile";
@@ -50,9 +51,9 @@ export function ForgotPage() {
 	}
 
 	const back = (
-		<a href={pageHref("auth")} className="justify-self-start text-sm text-accent-foreground underline">
+		<TextLink href={pageHref("auth")} className="justify-self-start text-sm">
 			{t("reset.back")}
-		</a>
+		</TextLink>
 	);
 
 	if (sent) {

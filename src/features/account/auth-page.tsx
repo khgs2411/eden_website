@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Consent } from "@/components/ui/consent";
 import { Field } from "@/components/ui/field";
 import { Note } from "@/components/ui/note";
+import { TextLink } from "@/components/ui/page-link";
 import { PageHead } from "@/components/ui/page-head";
 import { dropSignUpTerms, holdSignUpTerms } from "@/features/documents/pending-terms";
 import { useDocument } from "@/features/documents/use-document";
@@ -184,9 +185,9 @@ export function AuthPage() {
 										onChange={(event) => setPassword(event.target.value)}
 									/>
 									{!signingUp && (
-										<a href={pageHref("forgot")} className="justify-self-start text-sm text-accent-foreground underline">
+										<TextLink href={pageHref("forgot")} className="justify-self-start text-sm">
 											{t("auth.forgot")}
-										</a>
+										</TextLink>
 									)}
 									<Button
 										type="submit"
