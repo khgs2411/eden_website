@@ -1,6 +1,6 @@
 # Spec: Accounts — V1
 
-Status: proposed (2027-01-01)
+Status: approved (2027-01-01)
 
 Roadmap step 3, [#7](https://github.com/khgs2411/eden_website/issues/7): tickets #20 to #24. The screens are the approved [mockups](https://khgs2411.github.io/mockups/?mockups=edendance); this spec says how they behave.
 
