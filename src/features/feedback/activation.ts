@@ -1,8 +1,8 @@
-// Kept free of ClassKit imports: the public site reads this to decide whether to load the feedback chunk at all.
+// Kept free of ClassKit imports: the public site reads this to decide whether to load the ClassKit chunk at all.
 export const feedbackAuthStorageKey = "eden-website-class-kit-auth";
 export const manageHash = "#manage";
 
-function hasStoredSession() {
+export function hasStoredSession() {
 	try {
 		return localStorage.getItem(feedbackAuthStorageKey) !== null;
 	} catch {

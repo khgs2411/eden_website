@@ -67,6 +67,9 @@ const resources = {
 				"retry": "ניסיון נוסף",
 				"authError": "לא הצלחנו להשלים את הפעולה. אפשר לנסות שוב."
 			},
+			account: { loading: "טוען…", kicker: "החשבון שלי", button: "חשבון", signInUp: "התחברות / הרשמה", area: "האזור האישי", signOut: "התנתקות", signInTitle: "התחברות" },
+			reset: { kicker: "איפוס סיסמה", forgotTitle: "שכחת את הסיסמה?", resetTitle: "בחירת סיסמה חדשה" },
+			documents: { kicker: "מסמכים", terms: "תנאי שימוש", health: "הצהרת בריאות" },
 			brand: "",
 			language: { label: "בחירת שפה" },
 			theme: { toggle: "החלפת מצב תצוגה", current: "מצב תצוגה: {{mode}}", light: "בהיר", dark: "כהה" },
@@ -257,6 +260,9 @@ const resources = {
 				"retry": "Retry",
 				"authError": "We could not complete that action. Please try again."
 			},
+			account: { loading: "Loading…", kicker: "My account", button: "Account", signInUp: "Sign in / sign up", area: "Personal area", signOut: "Sign out", signInTitle: "Sign in" },
+			reset: { kicker: "Password reset", forgotTitle: "Forgot your password?", resetTitle: "Choose a new password" },
+			documents: { kicker: "Documents", terms: "Terms of use", health: "Health declaration" },
 			brand: "",
 			language: { label: "Choose language" },
 			theme: { toggle: "Toggle theme", current: "Display mode: {{mode}}", light: "Light", dark: "Dark" },
@@ -443,6 +449,9 @@ const resources = {
 				"retry": "Повторить",
 				"authError": "Не удалось выполнить действие. Попробуйте ещё раз."
 			},
+			account: { loading: "Загрузка…", kicker: "Мой аккаунт", button: "Аккаунт", signInUp: "Вход / регистрация", area: "Личный кабинет", signOut: "Выйти", signInTitle: "Вход" },
+			reset: { kicker: "Сброс пароля", forgotTitle: "Забыли пароль?", resetTitle: "Придумайте новый пароль" },
+			documents: { kicker: "Документы", terms: "Условия использования", health: "Декларация о здоровье" },
 			brand: "",
 			language: { label: "Выбрать язык" },
 			theme: { toggle: "Переключить тему", current: "Режим: {{mode}}", light: "Светлый", dark: "Темный" },

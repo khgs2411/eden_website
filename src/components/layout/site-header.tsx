@@ -1,4 +1,4 @@
-import { Globe2, Menu, Moon, Sun, X } from 'lucide-react'
+import { Globe2, Menu, Moon, Sun, UserRound, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -8,6 +8,7 @@ import { navItems } from '@/data/site'
 import type { Theme } from '@/hooks/use-theme'
 import { languages, type LanguageCode } from '@/i18n'
 import type { DrawerSide } from '@/lib/locale'
+import { pageHref, type Page } from '@/lib/page'
 import { cn } from '@/lib/utils'
 
 type SiteHeaderProps = {
@@ -17,6 +18,8 @@ type SiteHeaderProps = {
   onThemeToggle: () => void
   theme: Theme
   managerActions?: ReactNode
+  signedIn: boolean
+  onSignOut?: () => void
 }
 
 export function SiteHeader({
@@ -26,6 +29,8 @@ export function SiteHeader({
   onThemeToggle,
   theme,
   managerActions,
+  signedIn,
+  onSignOut,
 }: SiteHeaderProps) {
   const { t, i18n } = useTranslation()
   const [isScrolled, setIsScrolled] = useState(false)
@@ -34,6 +39,13 @@ export function SiteHeader({
   function handleLanguageChange(language: LanguageCode) {
     i18n.changeLanguage(language)
   }
+
+  const accountPage: Page = signedIn ? 'profile' : 'auth'
+  const accountLinks: { page: Page; label: string }[] = [
+    { page: accountPage, label: t(signedIn ? 'account.area' : 'account.signInUp') },
+    { page: 'terms', label: t('documents.terms') },
+    { page: 'health', label: t('documents.health') },
+  ]
 
   useEffect(() => {
     const updateScrolled = () => setIsScrolled(window.scrollY > 8)
@@ -61,6 +73,11 @@ export function SiteHeader({
           </a>
 
           <div className="flex items-center gap-0.5">
+            <Button asChild variant="ghost" size="icon" className="size-8 opacity-70 hover:opacity-100">
+              <a href={pageHref(accountPage)} aria-label={t('account.button')} onClick={() => onMenuOpenChange(false)}>
+                <UserRound className="size-4" />
+              </a>
+            </Button>
             <LanguageMenu onLanguageChange={() => onMenuOpenChange(false)} />
             <Button
               type="button"
@@ -100,7 +117,7 @@ export function SiteHeader({
             role="dialog"
             aria-modal="true"
             aria-label={t('menu.mobileLabel')}
-            className={`absolute top-0 flex h-full w-[min(82vw,22rem)] flex-col border-border bg-background shadow-2xl ${managerActions ? 'overflow-y-auto' : ''} ${
+            className={`absolute top-0 flex h-full w-[min(82vw,22rem)] flex-col overflow-y-auto border-border bg-background shadow-2xl ${
               drawerSide === 'right'
                 ? 'right-0 border-l animate-in slide-in-from-right'
                 : 'left-0 border-r animate-in slide-in-from-left'
@@ -138,6 +155,30 @@ export function SiteHeader({
                 </a>
               ))}
             </nav>
+            <div className="grid gap-1 px-4 pb-4">
+              {accountLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={pageHref(link.page)}
+                  className="rounded-md px-3 py-2 font-display text-sm font-bold uppercase tracking-[0.14em] text-foreground/80 transition hover:text-accent-foreground"
+                  onClick={() => onMenuOpenChange(false)}
+                >
+                  {link.label}
+                </a>
+              ))}
+              {signedIn && onSignOut && (
+                <button
+                  type="button"
+                  className="rounded-md px-3 py-2 text-start font-display text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground transition hover:text-accent-foreground"
+                  onClick={() => {
+                    onMenuOpenChange(false)
+                    onSignOut()
+                  }}
+                >
+                  {t('account.signOut')}
+                </button>
+              )}
+            </div>
             {managerActions}
 
             <div className="grid gap-3 border-t border-border p-4">

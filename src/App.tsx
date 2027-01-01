@@ -1,5 +1,6 @@
-import { Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react'
-import { manageHash, shouldLoadFeedback } from '@/features/feedback/activation'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { hasStoredSession, manageHash, shouldLoadFeedback } from '@/features/feedback/activation'
 
 import { AmbientBackdrop } from '@/components/layout/ambient-backdrop'
 import { SiteFooter } from '@/components/layout/site-footer'
@@ -7,21 +8,38 @@ import { SiteHeader } from '@/components/layout/site-header'
 import { HeroSection } from '@/components/sections/hero-section'
 import { LessonsSection } from '@/components/sections/lessons-section'
 import { PrivateLessonSection } from '@/components/sections/private-lesson-section'
+import type { AccountSession } from '@/features/account/account-root'
 import { useTheme } from '@/hooks/use-theme'
 import { getDrawerSide, getPreferredLocale, type DrawerSide } from '@/lib/locale'
+import { usePage } from '@/lib/page'
 
-// Public visitors never download ClassKit: it loads only for #manage, a saved session, or an OAuth return.
-const FeedbackRoot = lazy(() => import('@/features/feedback/feedback-root'))
+// Public visitors never download ClassKit: it loads only for an account page, #manage, a saved session, or an OAuth return.
+const AccountRoot = lazy(() => import('@/features/account/account-root'))
 
 function App() {
+  const { t } = useTranslation()
+  const page = usePage()
   const [manageOpen, setManageOpen] = useState(() => window.location.hash === manageHash)
-  const [feedbackLoaded, setFeedbackLoaded] = useState(shouldLoadFeedback)
+  const [classKitWanted, setClassKitWanted] = useState(shouldLoadFeedback)
+  const [account, setAccount] = useState<AccountSession | null>(null)
+  // Once loaded, ClassKit stays loaded.
+  if (!classKitWanted && page) setClassKitWanted(true)
+  const leftPage = useRef(page)
+  useEffect(() => {
+    // The home sections were not mounted while a page showed, so the browser could not scroll to the link's target.
+    if (leftPage.current && !page) {
+      const target = document.getElementById(window.location.hash.slice(1))
+      if (target) target.scrollIntoView()
+      else window.scrollTo(0, 0)
+    }
+    leftPage.current = page
+  }, [page])
   const [managerActions, setManagerActions] = useState<ReactNode>(null)
   useEffect(() => {
     const update = () => {
       const open = window.location.hash === manageHash
       setManageOpen(open)
-      if (open) setFeedbackLoaded(true)
+      if (open) setClassKitWanted(true)
     }
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
@@ -89,10 +107,14 @@ function App() {
         onThemeToggle={toggleTheme}
         theme={theme}
         managerActions={managerActions ?? undefined}
+        signedIn={account ? account.signedIn : hasStoredSession()}
+        onSignOut={account?.signOut}
       />
-      {feedbackLoaded && (
-        <Suspense fallback={null}>
-          <FeedbackRoot
+      {classKitWanted && (
+        <Suspense fallback={page && <p className="px-5 pt-24 text-sm text-muted-foreground">{t('account.loading')}</p>}>
+          <AccountRoot
+            page={page}
+            onSession={setAccount}
             theme={theme}
             menuOpen={menuOpen}
             requestsOpen={requestsOpen}
@@ -104,12 +126,16 @@ function App() {
           />
         </Suspense>
       )}
-      <div className="bg-background">
-        <HeroSection theme={theme} />
-        <LessonsSection />
-      </div>
-      <PrivateLessonSection />
-      <SiteFooter />
+      {!page && (
+        <>
+          <div className="bg-background">
+            <HeroSection theme={theme} />
+            <LessonsSection />
+          </div>
+          <PrivateLessonSection />
+          <SiteFooter />
+        </>
+      )}
     </main>
     </>
   )
