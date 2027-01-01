@@ -5,6 +5,8 @@ import { FeedbackLayer, type FeedbackRootProps } from "@/features/feedback/feedb
 import { classKit } from "@/lib/class-kit";
 import { ManagerGate } from "@/features/manager/manager-gate";
 import { isManagerPage, openPage, readPage, type Page } from "@/lib/page";
+import { useBookingData } from "@/features/booking/use-booking-data";
+import { BookingContext, type BookingData } from "@/features/booking/booking-context";
 import { AccountPage } from "./account-page";
 import { takeAccountSignIn } from "./oauth-return";
 
@@ -18,6 +20,7 @@ export type AccountSession = {
 type AccountRootProps = FeedbackRootProps & {
 	page: Page | null;
 	onSession: (session: AccountSession) => void;
+	onBooking: (data: BookingData) => void;
 	onThemeToggle: () => void;
 };
 
@@ -30,7 +33,7 @@ export default function AccountRoot(props: AccountRootProps) {
 	);
 }
 
-function AccountLayer({ page, onSession, onThemeToggle, ...feedback }: AccountRootProps) {
+function AccountLayer({ page, onSession, onBooking, onThemeToggle, ...feedback }: AccountRootProps) {
 	const { client, session, productUser, capabilities, loading, sessionErrorCode, signOut } = useProductContext();
 	const signedIn = !!session && !sessionErrorCode;
 	const canManage = signedIn && !loading && !!capabilities.dashboard.can_enter;
@@ -48,6 +51,8 @@ function AccountLayer({ page, onSession, onThemeToggle, ...feedback }: AccountRo
 		if (returnTo) openPage(returnTo);
 	}, [loading, signedIn, signOut, canManage, onSession]);
 
+	const booking = useBookingData();
+	useEffect(() => { onBooking(booking); }, [booking, onBooking]);
 	const active = !loading && signedIn && productUser?.status === "active";
 	useEffect(() => {
 		// The tick at sign-up is recorded as soon as the account is active, whichever page shows.
@@ -55,13 +60,13 @@ function AccountLayer({ page, onSession, onThemeToggle, ...feedback }: AccountRo
 	}, [active, client]);
 
 	return (
-		<>
+		<BookingContext.Provider value={booking}>
 			{!isManagerPage(page) && <FeedbackLayer {...feedback} />}
 			{isManagerPage(page) ? (
 				<ManagerGate page={page} theme={feedback.theme} onThemeToggle={onThemeToggle} />
 			) : (
 				page && <AccountPage key={page} page={page} />
 			)}
-		</>
+		</BookingContext.Provider>
 	);
 }

@@ -8,6 +8,7 @@ import { AcceptDocument } from "@/features/documents/accept-document";
 import { HealthDeclaration } from "@/features/documents/health-declaration";
 import { useAcceptances } from "@/features/documents/use-acceptances";
 import { pageHref } from "@/lib/page";
+import { MyRegistrations } from "@/features/booking/lessons-page";
 import { ProfileForm } from "./profile-form";
 import { useProfile } from "./use-profile";
 
@@ -106,6 +107,7 @@ function SignedIn({ email }: { email: string }) {
 				<h2 className="font-display text-2xl font-bold uppercase">{t("profile.details")}</h2>
 				<ProfileForm initial={values} email={email} action={t("profile.save")} onSave={profile.save} />
 			</section>
+			<MyRegistrations />
 			<HealthDeclaration acceptances={acceptances} onSigned={terms.reload} />
 		</>
 	);

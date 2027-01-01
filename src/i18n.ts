@@ -13,6 +13,7 @@ export type LanguageCode = (typeof languages)[number]['code']
 const resources = {
 	he: {
 		translation: {
+			booking: {"title":"שיעורים","all":"הכל","empty":"אין שיעורים קרובים כרגע.","more":"עוד שיעורים","updates":"עדכונים על שיעורים בקבוצת","whatsapp":"WhatsApp","mine":"ההרשמות שלי","noRegistrations":"אין הרשמות קרובות.","loadFailed":"לא הצלחנו לטעון את השיעורים.","external":"לרכישת כרטיס","approved":"ההרשמה אושרה","pending":"ממתין לאישור","declined":"הבקשה לא אושרה","full":"השיעור מלא","closed":"ההרשמה סגורה","register":"הרשמה","signIn":"התחברות להרשמה","withdraw":"ביטול הבקשה","cancel":"ביטול הרשמה","confirmCancel":"לבטל את ההרשמה?","cancelClosed":"האפשרות לבטל את ההרשמה נסגרה.","cancelled":"ההרשמה בוטלה","classCancelled":"השיעור בוטל","already":"כבר נרשמת לשיעור","inactive":"החשבון אינו פעיל","failed":"הפעולה נכשלה. אפשר לנסות שוב.","places":"נותרו {{count}} מקומות","details":"פרטים","autoApproval":"ההרשמה מאושרת מיד","manualApproval":"ההרשמה מחכה לאישור","cutoff":"אפשר לבטל עד {{hours}} שעות לפני השיעור"},
 			manage: {
 				entry: "ניהול",
 				noAccess: "לחשבון הזה אין גישה לניהול האתר.",
@@ -209,6 +210,7 @@ const resources = {
 	},
 	en: {
 		translation: {
+			booking: {"title":"Lessons","all":"All","empty":"No upcoming classes right now.","more":"More lessons","updates":"Class updates in our","whatsapp":"WhatsApp group","mine":"My registrations","noRegistrations":"No upcoming registrations.","loadFailed":"Classes could not load.","external":"Buy a ticket","approved":"Registration approved","pending":"Pending approval","declined":"Request declined","full":"Class full","closed":"Registration closed","register":"Register","signIn":"Sign in to register","withdraw":"Withdraw request","cancel":"Cancel registration","confirmCancel":"Cancel your registration?","cancelClosed":"Cancellation is closed.","cancelled":"Registration cancelled","classCancelled":"Class cancelled","already":"Already registered","inactive":"Your account is inactive","failed":"Something went wrong. Please try again.","places":"{{count}} places left","details":"Details","autoApproval":"Registration is approved immediately","manualApproval":"Registration requires approval","cutoff":"Cancel up to {{hours}} hours before class"},
 			manage: {
 				entry: "Manage",
 				noAccess: "This account has no access to managing the site.",
@@ -401,6 +403,7 @@ const resources = {
 	},
 	ru: {
 		translation: {
+			booking: {"title":"Занятия","all":"Все","empty":"Пока нет ближайших занятий.","more":"Ещё занятия","updates":"Новости занятий в нашей","whatsapp":"группе WhatsApp","mine":"Мои записи","noRegistrations":"Нет ближайших записей.","loadFailed":"Не удалось загрузить занятия.","external":"Купить билет","approved":"Запись подтверждена","pending":"Ожидает подтверждения","declined":"Заявка отклонена","full":"Нет мест","closed":"Запись закрыта","register":"Записаться","signIn":"Войти для записи","withdraw":"Отозвать заявку","cancel":"Отменить запись","confirmCancel":"Отменить запись?","cancelClosed":"Отмена записи закрыта.","cancelled":"Запись отменена","classCancelled":"Занятие отменено","already":"Вы уже записаны","inactive":"Аккаунт неактивен","failed":"Не удалось выполнить действие. Попробуйте ещё раз.","places":"Осталось мест: {{count}}","details":"Подробнее","autoApproval":"Запись подтверждается сразу","manualApproval":"Запись требует подтверждения","cutoff":"Отмена за {{hours}} ч. до занятия"},
 			manage: {
 				entry: "Управление",
 				noAccess: "У этого аккаунта нет доступа к управлению сайтом.",

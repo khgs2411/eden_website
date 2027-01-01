@@ -8,6 +8,7 @@ import { SiteHeader } from '@/components/layout/site-header'
 import { HeroSection } from '@/components/sections/hero-section'
 import { LessonsSection } from '@/components/sections/lessons-section'
 import { PrivateLessonSection } from '@/components/sections/private-lesson-section'
+import { BookingContext, type BookingData } from "@/features/booking/booking-context"
 import type { AccountSession } from '@/features/account/account-root'
 import { useTheme } from '@/hooks/use-theme'
 import { getDrawerSide, getPreferredLocale, type DrawerSide } from '@/lib/locale'
@@ -20,6 +21,7 @@ function App() {
   const { t } = useTranslation()
   const page = usePage()
   const [classKitWanted, setClassKitWanted] = useState(shouldLoadFeedback)
+  const [booking, setBooking] = useState<BookingData | null>(null)
   const [account, setAccount] = useState<AccountSession | null>(null)
   // The console fills the window, without the site's header, footer and column.
   const inConsole = isManagerPage(page) && !!account?.canManage
@@ -102,6 +104,7 @@ function App() {
           <AccountRoot
             page={page}
             onSession={setAccount}
+            onBooking={setBooking}
             theme={theme}
             onThemeToggle={toggleTheme}
             menuOpen={menuOpen}
@@ -110,12 +113,14 @@ function App() {
       )}
       {!page && (
         <>
+          <BookingContext.Provider value={booking}>
           <div className="bg-background">
             <HeroSection theme={theme} />
             <LessonsSection />
           </div>
           <PrivateLessonSection />
           <SiteFooter />
+          </BookingContext.Provider>
         </>
       )}
     </main>
