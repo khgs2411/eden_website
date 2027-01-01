@@ -13,7 +13,7 @@ export function PageHead({ kicker, title, subtitle }: PageHeadProps) {
 	useEffect(() => {
 		window.scrollTo(0, 0);
 		heading.current?.focus({ preventScroll: true });
-	}, [title]);
+	}, []);
 
 	return (
 		<div className="grid gap-2">

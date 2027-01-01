@@ -26,8 +26,13 @@ export default function AccountRoot(props: AccountRootProps) {
 }
 
 function AccountLayer({ page, onSession, ...feedback }: AccountRootProps) {
-	const { session, loading, signOut } = useProductContext();
-	const signedIn = !!session;
+	const { session, loading, sessionErrorCode, signOut } = useProductContext();
+	const signedIn = !!session && !sessionErrorCode;
+
+	useEffect(() => {
+		// ClassKit ended the session: ask for a new sign-in.
+		if (sessionErrorCode === "session_revoked") openPage("auth");
+	}, [sessionErrorCode]);
 
 	useEffect(() => {
 		if (loading) return;
@@ -38,7 +43,7 @@ function AccountLayer({ page, onSession, ...feedback }: AccountRootProps) {
 	return (
 		<>
 			<FeedbackLayer {...feedback} />
-			{page && <AccountPage page={page} />}
+			{page && <AccountPage key={page} page={page} />}
 		</>
 	);
 }
