@@ -1,5 +1,5 @@
 // The console's side of the fake ClassKit: its lists, what was written to it, and refusals.
-import type { ClassKitClient, ClassTemplate } from "@class-kit/react";
+import type { ClassKitClient, ClassTemplate, Customer, ManagementRegistrationSummary } from "@class-kit/react";
 import { addDays, fromIsrael, weekdayOf } from "../../src/lib/israel-time";
 import type { Lesson } from "../../src/features/manager/classes/class-model";
 
@@ -8,6 +8,8 @@ type Rule = Awaited<ReturnType<Management["schedules"]["list"]>>["schedules"][nu
 
 export const consoleDefaults = {
 	classes: [] as Lesson[],
+	customers: [] as Customer[],
+	registrations: [] as ManagementRegistrationSummary[],
 	templates: [] as ClassTemplate[],
 	schedules: [] as Rule[],
 	/** Explicit skip flags for weekly time previews and generation. */
@@ -35,6 +37,57 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		return { class: changed };
 	}
 
+	function getCustomer(customerId: string) {
+		const customer = state.customers.find(row => row.customerId === customerId);
+		if (!customer) throw Object.assign(new Error("Missing customer"), { code: "not_found" });
+		return customer;
+	}
+	function changeCustomer(customerId: string, patch: Partial<Customer>) {
+		const customer = getCustomer(customerId);
+		Object.assign(customer, patch);
+		return { customer: { ...customer } };
+	}
+	const customers: Pick<Management["customers"], "list" | "get" | "create" | "update" | "deactivate" | "reactivate"> = {
+		async list(options = {}) {
+			const search = options.search?.toLowerCase() ?? "";
+			const rows = state.customers.filter(row => (!options.status || row.status === options.status) &&
+				[row.displayName, row.phoneNumber, row.contactEmail].some(value => value?.toLowerCase().includes(search)))
+				.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
+			const offset = Number(options.cursor ?? 0);
+			const end = offset + (options.limit ?? 100);
+			return { customers: rows.slice(offset, end), nextCursor: end < rows.length ? String(end) : null };
+		},
+		async get(id) { return { customer: getCustomer(id) }; },
+		async create(input) {
+			write("customers.create", input);
+			const now = new Date().toISOString();
+			const customer: Customer = { customerId: "customer-" + (state.customers.length + 1), userId: null, identityStatus: "unlinked",
+				customerOrigin: "manual", status: "active", displayName: input.displayName, phoneNumber: input.phoneNumber ?? null,
+				contactEmail: input.contactEmail ?? null, metadata: input.metadata ?? {}, createdAt: now, updatedAt: now };
+			state.customers.push(customer);
+			return { customer };
+		},
+		async update(input) {
+			write("customers.update", input);
+			return changeCustomer(input.customerId, { displayName: input.displayName, phoneNumber: input.phoneNumber, contactEmail: input.contactEmail });
+		},
+		async deactivate(id) {
+			write("customers.deactivate", id);
+			return changeCustomer(id, { status: "inactive" });
+		},
+		async reactivate(id) {
+			write("customers.reactivate", id);
+			return changeCustomer(id, { status: "active" });
+		},
+	};
+	const registrations: Pick<Management["registrations"], "listHistory"> = {
+		async listHistory(options = {}) {
+			return { registrations: state.registrations.filter(row => (!options.customerId || row.customerId === options.customerId)
+				&& (!options.classId || row.classId === options.classId)
+				&& (!options.range || (row.createdAt >= options.range.start && row.createdAt < options.range.end)))
+				.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(0, 1000) };
+		},
+	};
 	const classes: Pick<Management["classes"], "list" | "create" | "update" | "publish" | "draft" | "cancel" | "delete"> = {
 		async list(options) {
 			const { start, end } = options!.range!;
@@ -232,7 +285,7 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		},
 	};
 
-	return { classes, templates, schedules, productDocuments, product, users };
+	return { classes, templates, schedules, productDocuments, product, users, customers, registrations };
 }
 
 export function lessonOf(fields: Partial<Lesson> & { id: string }) {
