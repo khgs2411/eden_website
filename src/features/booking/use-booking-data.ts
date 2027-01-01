@@ -40,7 +40,7 @@ export function useBookingData(): BookingData {
 			if (classes.error || registrations?.error) throw new Error("Could not load classes");
 			if (current) setSnapshot({ kind: "loaded", owner: signedIn ? userId : undefined, classes: classes.data.classes.sort((a, b) => a.startsAt.localeCompare(b.startsAt)), registrations: registrations?.data.registrations ?? [] });
 		}
-		void load().catch(() => current && setSnapshot({ ...EMPTY, kind: "failed" }));
+		void load().catch(() => current && setSnapshot((previous) => previous.kind === "loaded" ? previous : { ...EMPTY, kind: "failed" }));
 		return () => { current = false; };
 	}, [client, loading, signedIn, userId, attempt]);
 	useEffect(() => {

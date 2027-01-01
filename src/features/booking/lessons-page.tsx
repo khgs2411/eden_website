@@ -47,6 +47,6 @@ export function MyRegistrations() {
 	const { t } = useTranslation();
 	const booking = useBooking();
 	const rows = booking?.registrations ?? [];
-	const upcoming = rows.filter((row) => row.status !== "cancelled" && latestRegistration(rows, row.classId)?.id === row.id).sort((a, b) => a.class.startsAt.localeCompare(b.class.startsAt));
+	const upcoming = rows.filter((row) => (row.status !== "cancelled" || row.class.lifecycleStatus === "cancelled") && latestRegistration(rows, row.classId)?.id === row.id).sort((a, b) => a.class.startsAt.localeCompare(b.class.startsAt));
 	return <section className="grid gap-3"><h2 className="font-display text-2xl font-bold">{t("booking.mine")}</h2>{booking?.kind !== "loaded" ? <BookingStatus /> : upcoming.length ? upcoming.map((row) => <RegistrationTicket key={row.id} registration={row} />) : <p>{t("booking.noRegistrations")}</p>}</section>;
 }

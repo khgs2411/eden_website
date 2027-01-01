@@ -40,6 +40,7 @@ export function createFakeClassKit() {
 		bookingCalls: [] as string[],
 		registrations: [] as CustomerRegistration[],
 		bookingFailure: null as string | null,
+		bookingFailureCode: "bad_request" as "bad_request" | "conflict" | "customer_inactive" | "internal_error",
 		bookingLoadFails: false,
 		calls: [] as string[],
 		/** The token in the address bar when the page opens from the emailed link. */
@@ -74,13 +75,14 @@ export function createFakeClassKit() {
 		async register(classId) {
 			state.bookingCalls.push("classes.register " + classId);
 			const lesson = state.publicClasses.find((item) => item.id === classId)!;
-			if (state.bookingFailure) return { data: null, error: { code: "bad_request", message: state.bookingFailure } };
+			if (state.bookingFailure) return { data: null, error: { code: state.bookingFailureCode, message: state.bookingFailure } };
 			const status = lesson.registrationPolicy === "auto_approve" ? "approved" : "pending";
 			const id = String(state.registrations.length + 1);
 			state.registrations.push({ id, classId, status, createdAt: new Date().toISOString(), approvedAt: null, rejectedAt: null, cancelledAt: null, canCancel: true, class: { ...lesson, lifecycleStatus: "created", templateId: null } });
 			return { data: { registration_id: id, status, stock_consumed: 0, registration: { id, class_id: classId, customer_id: "customer", user_id: state.session?.user.id ?? null, status } }, error: null };
 		},
 		async cancelRegistration(id) {
+			if (state.bookingFailure) return { data: null, error: { code: state.bookingFailureCode, message: state.bookingFailure } };
 			const row = state.registrations.find((item) => item.id === id)!;
 			row.status = "cancelled";
 			return { data: { registration_id: id, status: "cancelled", stock_consumed: 0, registration: { id, class_id: row.classId, customer_id: "customer", user_id: state.session?.user.id ?? null, status: "cancelled" } }, error: null };
