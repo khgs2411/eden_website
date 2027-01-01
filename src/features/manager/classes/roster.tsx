@@ -92,7 +92,7 @@ export function Roster({ lesson, onChanged }: { lesson: Lesson; onChanged: () =>
 									label: "",
 									cell: (row) =>
 										editable ? (
-											<RegistrationActions row={row} remove onChanged={changed} />
+											<RegistrationActions row={row} remove className={lesson.name} onChanged={changed} />
 										) : cancelled && row.customer?.phoneNumber ? (
 											<a
 												target="_blank"

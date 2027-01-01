@@ -56,5 +56,12 @@ test("a class roster can add and remove customers directly", async () => {
 	await press("Dana");
 	expect(fake.registrations[0]?.registrationStatus).toBe("approved");
 	await press("Remove");
+	expect(fake.registrations[0]?.registrationStatus).toBe("approved");
+	expect(host.querySelector("dialog")?.textContent).toContain("Dana");
+	expect(host.querySelector("dialog")?.textContent).toContain("Salsa");
+	await press("Close");
+	expect(fake.registrations[0]?.registrationStatus).toBe("approved");
+	await press("Remove");
+	await press("Remove");
 	expect(fake.registrations[0]?.registrationStatus).toBe("cancelled");
 });

@@ -1,5 +1,7 @@
 import { useProductContext, type ManagementRegistrationSummary } from "@class-kit/react";
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
+import { FormDialog } from "../form-dialog";
 import { buttonClass } from "../button";
 import { FailureLine } from "../failure-line";
 import { usePendingCountRefresh } from "./pending-count";
@@ -8,10 +10,12 @@ import { useAction } from "../use-action";
 export function RegistrationActions({
 	row,
 	remove = false,
+	className,
 	onChanged,
 }: {
 	row: ManagementRegistrationSummary;
 	remove?: boolean;
+	className?: string;
 	onChanged: () => Promise<unknown>;
 }) {
 	const { t } = useTranslation("manager");
@@ -19,6 +23,7 @@ export function RegistrationActions({
 	const api = client!.management.registrations;
 	const refreshPending = usePendingCountRefresh();
 	const { busy, failure, run } = useAction();
+	const [confirm, setConfirm] = useState(false);
 	const act = (action: () => Promise<unknown>) =>
 		run(async () => {
 			try {
@@ -35,7 +40,7 @@ export function RegistrationActions({
 						type="button"
 						className={buttonClass()}
 						disabled={busy}
-						onClick={() => void act(() => api.deregisterCustomer({ classId: row.classId, customerId: row.customerId }))}>
+						onClick={() => setConfirm(true)}>
 						{t("requests.remove")}
 					</button>
 				) : (
@@ -52,6 +57,20 @@ export function RegistrationActions({
 				)}
 			</div>
 			<FailureLine failure={failure} />
+			{confirm && (
+				<FormDialog
+					title={t("requests.removeTitle")}
+					text={t("requests.removeText", { person: row.customer?.displayName ?? row.user?.displayName, className })}
+					submit="requests.remove"
+					tone="bad"
+					onClose={() => setConfirm(false)}
+					onSubmit={async () => {
+						await api.deregisterCustomer({ classId: row.classId, customerId: row.customerId });
+						await Promise.all([onChanged(), refreshPending()]);
+						return t("requests.removed");
+					}}
+				/>
+			)}
 		</div>
 	);
 }
