@@ -1,5 +1,6 @@
-import type { ClassKitClient } from "@class-kit/react";
+import type { ClassKitClient, ProductDocument, ProductDocumentAcceptance } from "@class-kit/react";
 import type { Session } from "@supabase/supabase-js";
+import type { Acceptance } from "../../src/features/documents/use-acceptances";
 import { feedbackAuthStorageKey } from "../../src/features/feedback/activation";
 
 type Context = Extract<Awaited<ReturnType<ClassKitClient["product"]["getContext"]>>, { error: null }>["data"];
@@ -15,6 +16,9 @@ export function createFakeClassKit() {
 		failure: null as string | Error | null,
 		revoked: false,
 		calls: [] as string[],
+		/** The published version of each document by language; a missing one is unpublished. */
+		documents: { terms: { he: 1, en: 1, ru: 1 }, health_declaration: { he: 1, en: 1, ru: 1 } } as Record<string, Record<string, number>>,
+		acceptances: [] as { documentType: string; documentLocale: string; documentVersion: number; context: string }[],
 	};
 	const state = structuredClone(defaults);
 
@@ -61,8 +65,25 @@ export function createFakeClassKit() {
 		},
 	};
 
+	const productDocuments: Pick<ClassKitClient["productDocuments"], "get" | "accept" | "listMyAcceptances"> = {
+		async get(type, options) {
+			const locale = options?.locale ?? "en";
+			const version = state.documents[type]?.[locale];
+			if (!version) return { data: null, error: { code: "not_found", message: "Not found" } };
+			const document = { document_type: type, locale, version, title: type === "terms" ? "Terms of use" : "Health declaration", content_markdown: `Text of ${type} ${version}` };
+			return { data: { document: document as unknown as ProductDocument }, error: null };
+		},
+		async accept(type, input) {
+			state.acceptances.unshift({ documentType: type, documentLocale: input!.locale!, documentVersion: input!.version!, context: input!.context! });
+			return { data: { acceptance: {} as ProductDocumentAcceptance }, error: null };
+		},
+		async listMyAcceptances() {
+			return { data: { acceptances: [...state.acceptances] as unknown as Acceptance[] }, error: null };
+		},
+	};
+
 	return Object.assign(state, {
-		client: { authStorageKey: feedbackAuthStorageKey, productKey: "eden", product, auth, supabase: { auth: supabaseAuth } } as unknown as ClassKitClient,
+		client: { authStorageKey: feedbackAuthStorageKey, productKey: "eden", product, productDocuments, auth, supabase: { auth: supabaseAuth } } as unknown as ClassKitClient,
 		setSession,
 		reset() {
 			Object.assign(state, structuredClone(defaults));

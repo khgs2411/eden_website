@@ -1,5 +1,6 @@
 import { ProductProvider, useProductContext } from "@class-kit/react";
 import { useEffect } from "react";
+import { recordSignUpTerms } from "@/features/documents/pending-terms";
 import { FeedbackLayer, type FeedbackRootProps } from "@/features/feedback/feedback-root";
 import { classKit } from "@/lib/class-kit";
 import { openPage, type Page } from "@/lib/page";
@@ -26,7 +27,7 @@ export default function AccountRoot(props: AccountRootProps) {
 }
 
 function AccountLayer({ page, onSession, ...feedback }: AccountRootProps) {
-	const { session, loading, sessionErrorCode, signOut } = useProductContext();
+	const { client, session, productUser, loading, sessionErrorCode, signOut } = useProductContext();
 	const signedIn = !!session && !sessionErrorCode;
 
 	useEffect(() => {
@@ -39,6 +40,12 @@ function AccountLayer({ page, onSession, ...feedback }: AccountRootProps) {
 		onSession({ signedIn, signOut });
 		if (signedIn && takeAccountSignIn()) openPage("profile");
 	}, [loading, signedIn, signOut, onSession]);
+
+	const active = !loading && signedIn && productUser?.status === "active";
+	useEffect(() => {
+		// The tick at sign-up is recorded as soon as the account is active, whichever page shows.
+		if (active && client) void recordSignUpTerms(client);
+	}, [active, client]);
 
 	return (
 		<>

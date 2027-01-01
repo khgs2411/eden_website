@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { PageHead } from "@/components/ui/page-head";
+import { DocumentPage } from "@/features/documents/document-page";
 import type { Page } from "@/lib/page";
 import { AuthPage } from "./auth-page";
 import { ProfilePage } from "./profile-page";
@@ -15,8 +16,6 @@ export function AccountPage({ page }: { page: Page }) {
 const heads = {
 	forgot: { kicker: "reset.kicker", title: "reset.forgotTitle" },
 	reset: { kicker: "reset.kicker", title: "reset.resetTitle" },
-	terms: { kicker: "documents.kicker", title: "documents.terms" },
-	health: { kicker: "documents.kicker", title: "documents.health" },
 } as const;
 
 function PageBody({ page }: { page: Page }) {
@@ -27,6 +26,10 @@ function PageBody({ page }: { page: Page }) {
 			return <AuthPage />;
 		case "profile":
 			return <ProfilePage />;
+		case "terms":
+			return <DocumentPage type="terms" />;
+		case "health":
+			return <DocumentPage type="health_declaration" />;
 		default:
 			return <PageHead kicker={t(heads[page].kicker)} title={t(heads[page].title)} />;
 	}

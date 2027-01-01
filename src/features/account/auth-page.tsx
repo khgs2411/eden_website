@@ -6,6 +6,8 @@ import { Consent } from "@/components/ui/consent";
 import { Field } from "@/components/ui/field";
 import { Note } from "@/components/ui/note";
 import { PageHead } from "@/components/ui/page-head";
+import { dropSignUpTerms, holdSignUpTerms } from "@/features/documents/pending-terms";
+import { useDocument } from "@/features/documents/use-document";
 import { openPage, pageHref } from "@/lib/page";
 import { cn } from "@/lib/utils";
 import { rememberAccountSignIn, takeAccountSignIn } from "./oauth-return";
@@ -31,12 +33,15 @@ export function AuthPage() {
 	const [problem, setProblem] = useState<Problem | null>(null);
 	const [busy, setBusy] = useState(false);
 	const signedIn = !!session && !sessionErrorCode;
+	const terms = useDocument("terms");
 
 	useEffect(() => {
 		if (signedIn) openPage("profile");
 	}, [signedIn]);
 
 	const signingUp = tab === "signup" && product?.auth_mode === "open";
+	// With no terms to accept, sign-up is closed.
+	const closed = signingUp && terms.state.kind !== "published";
 
 	function choose(next: Tab) {
 		setTab(next);
@@ -48,13 +53,18 @@ export function AuthPage() {
 			setProblem("termsRequired");
 			return false;
 		}
+		if (signingUp && terms.state.kind === "published") holdSignUpTerms({ version: terms.state.document.version, locale: terms.locale });
+		else dropSignUpTerms();
 		setProblem(null);
 		setBusy(true);
 		try {
 			const { error } = await action();
-			if (error) setProblem(problemsByMessage[error] ?? "failed");
-			return !error;
+			if (!error) return true;
+			setProblem(problemsByMessage[error] ?? "failed");
+			dropSignUpTerms();
+			return false;
 		} catch {
+			dropSignUpTerms();
 			setProblem("failed");
 			return false;
 		} finally {
@@ -79,7 +89,11 @@ export function AuthPage() {
 
 	return (
 		<>
-			<PageHead kicker={t("account.kicker")} title={t(signingUp ? "auth.signUpTitle" : "account.signInTitle")} subtitle={t(signingUp ? "auth.signUpIntro" : "auth.signInIntro")} />
+			<PageHead
+				kicker={t("account.kicker")}
+				title={t(signingUp ? "auth.signUpTitle" : "account.signInTitle")}
+				subtitle={t(signingUp ? "auth.signUpIntro" : "auth.signInIntro")}
+			/>
 			{sessionErrorCode && <Note>{t("auth.sessionEnded")}</Note>}
 			{loading || signedIn ? (
 				<p className="text-sm text-muted-foreground">{t("account.loading")}</p>
@@ -99,48 +113,90 @@ export function AuthPage() {
 									key={name}
 									type="button"
 									aria-pressed={tab === name}
-									className={cn("-mb-px border-b-2 border-transparent py-3 font-display text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground", tab === name && "border-accent-foreground text-foreground")}
-									onClick={() => choose(name)}
-								>
+									className={cn(
+										"-mb-px border-b-2 border-transparent py-3 font-display text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground",
+										tab === name && "border-accent-foreground text-foreground",
+									)}
+									onClick={() => choose(name)}>
 									{t(name === "signin" ? "account.signInTitle" : "auth.signUpTab")}
 								</button>
 							))}
 						</div>
 					)}
-					{signingUp && <Consent checked={accepted} onChange={setAccepted} before={t("auth.termsBefore")} linkHref={pageHref("terms")} linkText={t("documents.terms")} after={t("auth.termsAfter")} />}
-					{problem && <Note error>{t(`auth.${problem}`)}</Note>}
-					{product.google_oauth_enabled && (
-						<Button type="button" variant="outline" className="h-11 w-full" disabled={busy} onClick={() => void continueWithGoogle()}>
-							<GoogleIcon />
-							{t(signingUp ? "auth.googleSignUp" : "auth.googleSignIn")}
-						</Button>
-					)}
-					{product.google_oauth_enabled && product.email_password_enabled && (
-						<p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">{t("auth.orEmail")}</p>
-					)}
-					{product.email_password_enabled && (
-						<form className="grid gap-4" onSubmit={submit}>
-							<Field label={t("auth.email")} type="email" name="email" autoComplete="email" dir="ltr" required value={email} onChange={(event) => setEmail(event.target.value)} />
-							<Field
-								label={t("auth.password")}
-								type="password"
-								name="password"
-								autoComplete={signingUp ? "new-password" : "current-password"}
-								dir="ltr"
-								required
-								minLength={signingUp ? passwordMinLength : undefined}
-								value={password}
-								onChange={(event) => setPassword(event.target.value)}
-							/>
-							{!signingUp && (
-								<a href={pageHref("forgot")} className="justify-self-start text-sm text-accent-foreground underline">
-									{t("auth.forgot")}
-								</a>
+					{closed ? (
+						terms.state.kind === "loading" ? (
+							<p className="text-sm text-muted-foreground">{t("account.loading")}</p>
+						) : terms.state.kind === "unpublished" ? (
+							<Note>{t("auth.signUpClosed")}</Note>
+						) : (
+							<Note error>
+								{t("documents.failed")}
+								<Button type="button" variant="outline" onClick={terms.reload}>
+									{t("account.retry")}
+								</Button>
+							</Note>
+						)
+					) : (
+						<>
+							{signingUp && (
+								<Consent
+									checked={accepted}
+									onChange={setAccepted}
+									before={t("auth.termsBefore")}
+									linkHref={pageHref("terms")}
+									linkText={t("documents.terms")}
+									after={t("auth.termsAfter")}
+								/>
 							)}
-							<Button type="submit" className="h-11 w-full bg-foreground font-display font-bold uppercase tracking-[0.14em] text-background" disabled={busy}>
-								{t(signingUp ? "auth.signUpTitle" : "account.signInTitle")}
-							</Button>
-						</form>
+							{problem && <Note error>{t(`auth.${problem}`)}</Note>}
+							{product.google_oauth_enabled && (
+								<Button type="button" variant="outline" className="h-11 w-full" disabled={busy} onClick={() => void continueWithGoogle()}>
+									<GoogleIcon />
+									{t(signingUp ? "auth.googleSignUp" : "auth.googleSignIn")}
+								</Button>
+							)}
+							{product.google_oauth_enabled && product.email_password_enabled && (
+								<p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+									{t("auth.orEmail")}
+								</p>
+							)}
+							{product.email_password_enabled && (
+								<form className="grid gap-4" onSubmit={submit}>
+									<Field
+										label={t("auth.email")}
+										type="email"
+										name="email"
+										autoComplete="email"
+										dir="ltr"
+										required
+										value={email}
+										onChange={(event) => setEmail(event.target.value)}
+									/>
+									<Field
+										label={t("auth.password")}
+										type="password"
+										name="password"
+										autoComplete={signingUp ? "new-password" : "current-password"}
+										dir="ltr"
+										required
+										minLength={signingUp ? passwordMinLength : undefined}
+										value={password}
+										onChange={(event) => setPassword(event.target.value)}
+									/>
+									{!signingUp && (
+										<a href={pageHref("forgot")} className="justify-self-start text-sm text-accent-foreground underline">
+											{t("auth.forgot")}
+										</a>
+									)}
+									<Button
+										type="submit"
+										className="h-11 w-full bg-foreground font-display font-bold uppercase tracking-[0.14em] text-background"
+										disabled={busy}>
+										{t(signingUp ? "auth.signUpTitle" : "account.signInTitle")}
+									</Button>
+								</form>
+							)}
+						</>
 					)}
 				</>
 			)}

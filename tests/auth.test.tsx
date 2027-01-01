@@ -51,6 +51,7 @@ test("each failure has its own message, a thrown one included", async () => {
 
 test("signing in lands in the personal area, which signs out", async () => {
 	await open("#/auth");
+	fake.acceptances.push({ documentType: "terms", documentLocale: "en", documentVersion: 1, context: "signup" });
 	await type("email", "dancer@example.com");
 	await type("password", "long-enough");
 	await submit();
