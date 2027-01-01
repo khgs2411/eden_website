@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 const publicPages = ["pricing"] as const;
 const accountPages = ["lessons", "auth", "forgot", "reset", "profile", "terms", "health"] as const;
 /** The console's screens; "manage" alone opens the first one. */
-const managerPages = ["manage", "manage/classes", "manage/templates", "manage/documents", "manage/settings", "manage/changes", "manage/customers", "manage/requests", "manage/team"] as const;
+const managerPages = ["manage", "manage/classes", "manage/templates", "manage/documents", "manage/settings", "manage/changes", "manage/customers", "manage/requests", "manage/cards", "manage/team"] as const;
 
 export type AccountPageName = (typeof accountPages)[number];
 export type ManagerPage = (typeof managerPages)[number];
@@ -21,6 +21,7 @@ export function pageHref(page: Page) {
 
 /** An unknown address is not a page, so the home page shows. */
 export function readPage(hash: string): Page | null {
+	if (hash.startsWith("#/manage/customers?customer=")) return "manage/customers";
 	if (hash === oldManageHash) return "manage";
 	return [...publicPages, ...accountPages, ...managerPages].find((page) => hash === pageHref(page)) ?? null;
 }
