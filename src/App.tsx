@@ -5,14 +5,16 @@ import { hasStoredSession, shouldLoadFeedback } from '@/features/feedback/activa
 import { AmbientBackdrop } from '@/components/layout/ambient-backdrop'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
+import { ClassKitBoundary } from '@/components/layout/class-kit-boundary'
 import { HeroSection } from '@/components/sections/hero-section'
 import { LessonsSection } from '@/components/sections/lessons-section'
+import { PricingPage } from '@/components/sections/pricing-page'
 import { PrivateLessonSection } from '@/components/sections/private-lesson-section'
 import { BookingContext, type BookingData } from "@/features/booking/booking-context"
 import type { AccountSession } from '@/features/account/account-root'
 import { useTheme } from '@/hooks/use-theme'
 import { getDrawerSide, getPreferredLocale, type DrawerSide } from '@/lib/locale'
-import { isManagerPage, usePage } from '@/lib/page'
+import { isManagerPage, isPublicPage, usePage } from '@/lib/page'
 
 // The home page renders immediately; the account chunk loads after the first paint.
 const AccountRoot = lazy(() => import('@/features/account/account-root'))
@@ -26,7 +28,7 @@ function App() {
   // The console fills the window, without the site's header, footer and column.
   const inConsole = isManagerPage(page) && !!account?.canManage
   // Once loaded, ClassKit stays loaded.
-  if (!classKitWanted && page) setClassKitWanted(true)
+  if (!classKitWanted && page && !isPublicPage(page)) setClassKitWanted(true)
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setClassKitWanted(true))
     return () => window.cancelAnimationFrame(frame)
@@ -104,7 +106,8 @@ function App() {
         onSignOut={account?.signOut}
       />}
       {classKitWanted && (
-        <Suspense fallback={page && <p className="px-5 pt-24 text-sm text-muted-foreground">{t('account.loading')}</p>}>
+        <ClassKitBoundary>
+        <Suspense fallback={page && !isPublicPage(page) && <p className="px-5 pt-24 text-sm text-muted-foreground">{t('account.loading')}</p>}>
           <AccountRoot
             page={page}
             onSession={setAccount}
@@ -114,8 +117,14 @@ function App() {
             menuOpen={menuOpen}
           />
         </Suspense>
+        </ClassKitBoundary>
       )}
       {!inConsole && booking?.signedIn && booking.message && <div className="fixed bottom-4 left-1/2 z-50 flex w-[min(90vw,var(--shell-width))] -translate-x-1/2 items-center justify-between gap-2 rounded border border-border bg-background p-3 shadow-lg"><p role="status">{t(`booking.${booking.message}`)}</p><button className="underline" onClick={booking.dismissMessage}>{t("feedback.close")}</button></div>}
+      {page === 'pricing' && (
+        <BookingContext.Provider value={booking}>
+          <PricingPage />
+        </BookingContext.Provider>
+      )}
       {!page && (
         <>
           <BookingContext.Provider value={booking}>

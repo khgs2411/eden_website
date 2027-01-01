@@ -9,6 +9,7 @@ import { HealthDeclaration } from "@/features/documents/health-declaration";
 import { useAcceptances } from "@/features/documents/use-acceptances";
 import { pageHref } from "@/lib/page";
 import { MyRegistrations } from "@/features/booking/lessons-page";
+import { DancerCard } from "@/features/cards/card-ticket";
 import { ProfileForm } from "./profile-form";
 import { useProfile } from "./use-profile";
 
@@ -103,11 +104,12 @@ function SignedIn({ email }: { email: string }) {
 	return (
 		<>
 			<PageHead kicker={area} title={t("profile.greeting", { name: values.name })} />
+			<DancerCard />
+			<MyRegistrations />
 			<section className="grid gap-4">
 				<h2 className="font-display text-2xl font-bold uppercase">{t("profile.details")}</h2>
 				<ProfileForm initial={values} email={email} action={t("profile.save")} onSave={profile.save} />
 			</section>
-			<MyRegistrations />
 			<HealthDeclaration acceptances={acceptances} onSigned={terms.reload} />
 		</>
 	);

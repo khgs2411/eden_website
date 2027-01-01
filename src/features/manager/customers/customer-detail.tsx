@@ -1,3 +1,4 @@
+import { CustomerCard } from "../cards/customer-card";
 import { getCustomerName } from "./customer-name";
 import { useProductContext, type Customer } from "@class-kit/react";
 import { useCallback } from "react";
@@ -12,7 +13,7 @@ const DAY_MS = 86400000;
 
 export function CustomerDetail({ customer }: { customer: Customer }) {
 	const { t, i18n } = useTranslation("manager");
-	const { client } = useProductContext();
+	const { client, capabilities } = useProductContext();
 	const load = useCallback(async () => {
 		const now = Date.now();
 		const range = (start: number, end: number) => ({ start: new Date(start).toISOString(), end: new Date(end).toISOString() });
@@ -34,6 +35,7 @@ export function CustomerDetail({ customer }: { customer: Customer }) {
 				<bdi>{customer.phoneNumber}</bdi> <bdi>{customer.contactEmail}</bdi>
 			</p>
 			<p>{t("customers." + customer.identityStatus)}</p>
+			{capabilities.permissions.includes("memberships.read") && <CustomerCard key={customer.customerId} customerId={customer.customerId} />}
 			<h3 className="mt-6 font-display text-xl font-bold">{t("customers.upcoming")}</h3>
 			{failure && <Failed message={t(failure)} onRetry={retry} />}
 			{!failure && !data && <Loading />}

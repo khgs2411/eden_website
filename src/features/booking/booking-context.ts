@@ -1,8 +1,11 @@
 import { createContext, useContext } from "react";
-import type { ClassSummary, CustomerRegistration } from "@class-kit/react";
+import type { ClassSummary, CustomerRegistration, ProductProfileMembershipGrant } from "@class-kit/react";
 import { ticketLinkOf, TICKET_LINK } from "./class-fields";
 
+export type CardState = { kind: "loading" } | { kind: "failed" } | { kind: "loaded"; grant: ProductProfileMembershipGrant | null; classIds: string[]; classNames: string[] };
+
 export type BookingData = {
+	card: CardState;
 	kind: "loading" | "failed" | "loaded";
 	classes: ClassSummary[];
 	registrations: CustomerRegistration[];

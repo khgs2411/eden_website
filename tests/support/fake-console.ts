@@ -12,6 +12,9 @@ export const consoleDefaults = {
 	registrations: [] as ManagementRegistrationSummary[],
 	participants: [] as ClassParticipant[],
 	templates: [] as ClassTemplate[],
+	membershipTypes: [] as MembershipType[],
+	membershipGrants: [] as MembershipGrant[],
+	membershipLedger: [] as MembershipLedgerEntry[],
 	schedules: [] as Rule[],
 	/** Explicit skip flags for weekly time previews and generation. */
 	occurrences: [] as { date: string; skipped: boolean }[],
@@ -19,6 +22,7 @@ export const consoleDefaults = {
 	drafts: {} as Record<string, { revision: number; title: string; content_markdown: string; effective_at: null }>,
 	published: {} as Record<string, string>,
 	users: [] as { user_id: string; email: string; display_name: string | null; role: string; scope: string }[],
+	teamRoles: ["manager", "user"].map((key) => ({ id: "role-" + key, key, name: key, level: 0, is_builtin: true, is_protected: true, permissions: [] as string[] })),
 	/** Every write asked for, in order, refused ones too. */
 	writes: [] as [call: string, input: unknown][],
 	/** The code a call fails with, by its name. */
@@ -48,7 +52,7 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		Object.assign(customer, patch);
 		return { customer: { ...customer } };
 	}
-	const customers: Pick<Management["customers"], "list" | "get" | "create" | "update" | "deactivate" | "reactivate"> = {
+	const customers: Pick<Management["customers"], "list" | "get" | "create" | "update" | "deactivate" | "reactivate" | "delete"> = {
 		async list(options = {}) {
 			const search = options.search?.toLowerCase() ?? "";
 			const rows = state.customers
@@ -91,6 +95,12 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		async deactivate(id) {
 			write("customers.deactivate", id);
 			return changeCustomer(id, { status: "inactive" });
+		},
+		async delete(id) {
+			write("customers.delete", id);
+			const customer = getCustomer(id);
+			state.customers = state.customers.filter((row) => row.customerId !== id);
+			return { customer: { ...customer, status: "deleted", deletedAt: new Date().toISOString() } };
 		},
 		async reactivate(id) {
 			write("customers.reactivate", id);
@@ -486,13 +496,72 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 			return { registration_cancellation_cutoff_hours: cutoff };
 		},
 	};
-	const users: Pick<Management["users"], "list"> = {
-		async list() {
-			return { users: state.users } as unknown as Awaited<ReturnType<Management["users"]["list"]>>;
+	const teamRoles: Pick<Management["users"]["roles"], "listAssignable" | "assign"> = {
+		async listAssignable() {
+			return { roles: state.teamRoles };
+		},
+		async assign(input) {
+			write("users.roles.assign", input);
+			const role = state.teamRoles.find((role) => role.id === input.roleId)!;
+			const user = state.users.find((user) => user.user_id === input.userId)!;
+			user.role = role.key;
+			return { assignment: { user_id: user.user_id, role_id: role.id, role_key: role.key, status: "active" } };
 		},
 	};
+	const users = {
+		async list() {
+			return { users: state.users.map((user) => ({ status: "active", ...user })) } as unknown as Awaited<ReturnType<Management["users"]["list"]>>;
+		},
+		roles: teamRoles,
+	};
 
-	return { classes, templates, schedules, productDocuments, product, users, customers, registrations, attendance };
+	const memberships: Pick<Management["memberships"], "listTypes" | "createType" | "updateType" | "deactivateType" | "listCustomerGrants" | "setForCustomer" | "adjustStock" | "revoke" | "listLedger"> = {
+		async listTypes() { return { membership_types: [...state.membershipTypes] }; },
+		async listCustomerGrants(customerId) { return { membership_grants: state.membershipGrants.filter((card) => card.customer_id === customerId) }; },
+		async listLedger() { return { membership_ledger: state.membershipLedger }; },
+		async setForCustomer(input) {
+			write("memberships.setForCustomer", input);
+			const type = state.membershipTypes.find((row) => row.id === input.membershipTypeId)!;
+			const old = state.membershipGrants.find((card) => card.customer_id === input.customerId && card.status === "active");
+			if (old) old.status = "replaced";
+			const now = new Date().toISOString();
+			const membership_grant: MembershipGrant = { id: "grant-" + (state.membershipGrants.length + 1), customer_id: input.customerId, user_id: null, membership_type_id: type.id, mode: type.mode, valid_from: input.validFrom ?? now, valid_until: input.validUntil ?? null, total_stock: type.default_stock, remaining_stock: type.default_stock, status: "active", created_at: now, updated_at: now };
+			state.membershipGrants.push(membership_grant);
+			return { membership_grant };
+		},
+		async adjustStock(input) {
+			write("memberships.adjustStock", input);
+			const membership_grant = state.membershipGrants.find((card) => card.id === input.membershipGrantId)!;
+			membership_grant.remaining_stock = membership_grant.remaining_stock! + input.stockDelta;
+			return { membership_grant };
+		},
+		async revoke(id) {
+			write("memberships.revoke", id);
+			const membership_grant = state.membershipGrants.find((card) => card.id === id)!;
+			membership_grant.status = "revoked";
+			return { membership_grant };
+		},
+		async createType(input) {
+			write("memberships.createType", input);
+			const now = new Date().toISOString();
+			const membership_type: MembershipType = { id: "type-" + (state.membershipTypes.length + 1), name: input.name, mode: input.mode, renewal: input.renewal ?? "none", template_id: input.templateId ?? null, default_stock: input.defaultStock ?? null, default_duration_days: input.defaultDurationDays ?? null, status: "active", created_at: now, updated_at: now };
+			state.membershipTypes.push(membership_type);
+			return { membership_type };
+		},
+		async updateType(input) {
+			write("memberships.updateType", input);
+			const membership_type = state.membershipTypes.find((type) => type.id === input.membershipTypeId)!;
+			Object.assign(membership_type, { name: input.name, renewal: input.renewal, template_id: input.templateId, default_stock: input.defaultStock, default_duration_days: input.defaultDurationDays });
+			return { membership_type };
+		},
+		async deactivateType(id) {
+			write("memberships.deactivateType", id);
+			const membership_type = state.membershipTypes.find((type) => type.id === id)!;
+			membership_type.status = "inactive";
+			return { membership_type };
+		},
+	};
+	return { classes, templates, schedules, productDocuments, product, users, customers, registrations, attendance, memberships };
 }
 
 export function lessonOf(fields: Partial<Lesson> & { id: string }) {

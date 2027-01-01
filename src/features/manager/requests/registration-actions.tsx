@@ -6,6 +6,7 @@ import { FormDialog } from "../form-dialog";
 import { buttonClass } from "../button";
 import { FailureLine } from "../failure-line";
 import { usePendingCountRefresh } from "./pending-count";
+import { useToast } from "../use-toast";
 import { useAction } from "../use-action";
 
 export function RegistrationActions({
@@ -22,6 +23,7 @@ export function RegistrationActions({
 	const { t } = useTranslation("manager");
 	const { client } = useProductContext();
 	const api = client!.management.registrations;
+	const toast = useToast();
 	const refreshPending = usePendingCountRefresh();
 	const { busy, failure, run } = useAction();
 	const [confirm, setConfirm] = useState(false);
@@ -46,7 +48,7 @@ export function RegistrationActions({
 					</button>
 				) : (
 					<>
-						<button type="button" className={buttonClass("go")} disabled={busy} onClick={() => void act(() => api.approve(row.id))}>
+						<button type="button" className={buttonClass("go")} disabled={busy} onClick={() => void act(async () => { const { registration } = await api.approve(row.id); toast(t(registration.stockConsumed > 0 ? "customerCard.taken" : "customerCard.noChange")); })}>
 							{t("requests.approve")}
 						</button>
 						{row.registrationStatus === "pending" && (
@@ -61,14 +63,14 @@ export function RegistrationActions({
 			{confirm && (
 				<FormDialog
 					title={t("requests.removeTitle")}
-					text={t("requests.removeText", { person: getCustomerName(row.customer, row.user), className })}
+					text={<>{t("requests.removeText", { person: getCustomerName(row.customer, row.user), className })} {t(row.stockConsumed > 0 ? "customerCard.willReturn" : "customerCard.willNotChange")}</>}
 					submit="requests.remove"
 					tone="bad"
 					onClose={() => setConfirm(false)}
 					onSubmit={async () => {
 						await api.deregisterCustomer({ classId: row.classId, customerId: row.customerId });
 						await Promise.all([onChanged(), refreshPending()]);
-						return t("requests.removed");
+						return t(row.stockConsumed > 0 ? "customerCard.returned" : "customerCard.noChange");
 					}}
 				/>
 			)}

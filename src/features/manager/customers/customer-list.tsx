@@ -9,7 +9,7 @@ import { Table } from "../table";
 import { Tag } from "../tag";
 import { useLoad } from "../use-load";
 
-export function CustomerList({ selected, onSelect, activeOnly = false }: { selected?: string; onSelect: (customer: Customer) => void; activeOnly?: boolean }) {
+export function CustomerList({ selected, onSelect, activeOnly = false, unlinkedOnly = false }: { selected?: string; onSelect: (customer: Customer) => void; activeOnly?: boolean; unlinkedOnly?: boolean }) {
 	const { t } = useTranslation("manager");
 	const { client } = useProductContext();
 	const api = client!.management.customers;
@@ -24,8 +24,8 @@ export function CustomerList({ selected, onSelect, activeOnly = false }: { selec
 			cursor = result.nextCursor ?? undefined;
 			if (!cursor) break;
 		}
-		return { customers: customers.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt)), cursor };
-	}, [api, search, pages, activeOnly]);
+		return { customers: customers.filter((customer) => !unlinkedOnly || customer.identityStatus === "unlinked").toSorted((a, b) => b.createdAt.localeCompare(a.createdAt)), cursor };
+	}, [api, search, pages, activeOnly, unlinkedOnly]);
 	const { data, failure, retry } = useLoad(load);
 	return (
 		<>

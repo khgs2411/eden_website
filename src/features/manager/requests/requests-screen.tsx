@@ -1,3 +1,4 @@
+import { RegistrationCard } from "../cards/registration-card";
 import { useProductContext } from "@class-kit/react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +12,7 @@ import { RegistrationActions, RegistrationName } from "./registration-actions";
 
 export function RequestsScreen() {
 	const { t, i18n } = useTranslation("manager");
-	const { client } = useProductContext();
+	const { client, capabilities } = useProductContext();
 	const api = client!.management;
 	const [handled, setHandled] = useState(false);
 	const load = useCallback(async () => {
@@ -79,6 +80,7 @@ export function RequestsScreen() {
 								</>
 							),
 						},
+						...(!handled && capabilities.permissions.includes("memberships.read") ? [{ key: "card", label: t("customerCard.title"), cell: (row: typeof data.rows[number]) => <RegistrationCard row={row} templateId={data.classes.find((lesson) => lesson.id === row.classId)?.template_id ?? null} /> }] : []),
 						handled
 							? { key: "state", label: t("state"), cell: (row) => t("customers." + row.registrationStatus) }
 							: {
