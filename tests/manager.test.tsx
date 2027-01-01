@@ -148,7 +148,7 @@ test("a failed load or delete says so in the console's words and can be tried ag
 });
 
 test("going back from a detail returns to the row that opened it", async () => {
-	fake.changes = [changeRequest({ title: "A bigger timetable" })];
+	fake.changes = [changeRequest({ id: "request-1", title: "A bigger timetable" })];
 	await openChanges();
 	const row = Array.from(host.querySelectorAll("button")).find((button) => button.textContent === "A bigger timetable")!;
 	row.focus();
