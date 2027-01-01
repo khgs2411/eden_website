@@ -1,6 +1,7 @@
 import { ArrowRight, Clock, MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { TicketShell } from "./ticket-shell"
 import type { Lesson } from '@/data/site'
 
 type LessonCardProps = {
@@ -59,17 +60,17 @@ export function LessonCard({ lesson, index }: LessonCardProps) {
   // Ticket: a stub (date, or weekday for recurring classes) torn off by a perforated line,
   // and the admission details beside it.
   return (
-    <a
-      data-feedback-section="lessons"
-      data-feedback-label={`${style} — ${'day' in regularLesson ? t(`lessonDays.${regularLesson.day}`) : regularLesson.date}`}
-      data-feedback-lesson={lesson.id}
-      href={regularLesson.signupUrl}
-      target="_blank"
-      rel="noreferrer"
-      className="group grid w-full grid-cols-[5.25rem_minmax(0,1fr)] rounded-xl border bg-card/80 text-start shadow-[0_14px_40px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-0.5 dark:bg-card/45"
-    >
-      <span className="ticket-stub relative flex flex-col items-center justify-center border-e border-dashed border-border px-2 py-5 text-center font-display">
-        {'day' in regularLesson ? (
+    <TicketShell
+      link={{
+        "data-feedback-section": "lessons",
+        "data-feedback-label": `${style} — ${"day" in regularLesson ? t(`lessonDays.${regularLesson.day}`) : regularLesson.date}`,
+        "data-feedback-lesson": lesson.id,
+        href: regularLesson.signupUrl,
+        target: "_blank",
+        rel: "noreferrer",
+        className: "group shadow-[0_14px_40px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-0.5",
+      }}
+      stub={'day' in regularLesson ? (
           <span className="text-sm font-bold uppercase leading-tight tracking-[0.06em]">{t(`lessonDays.${regularLesson.day}`)}</span>
         ) : (
           // One line: day in the foreground colour, ".month" in accent.
@@ -78,9 +79,7 @@ export function LessonCard({ lesson, index }: LessonCardProps) {
             <span className="text-accent-foreground">.{regularLesson.date.split('.')[1]}</span>
           </span>
         )}
-      </span>
-
-      <span className="flex min-w-0 flex-col gap-1.5 px-4 py-4">
+    >
         <span className="flex items-center gap-1.5 font-display text-[0.72rem] font-bold tracking-[0.12em] text-accent-foreground">
           <Clock className="size-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
           {regularLesson.time}
@@ -95,7 +94,6 @@ export function LessonCard({ lesson, index }: LessonCardProps) {
           {t('lessons.signupCta')}
           <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" strokeWidth={2.4} aria-hidden="true" />
         </span>
-      </span>
-    </a>
+    </TicketShell>
   )
 }

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SectionHeading } from '@/components/ui/section-heading'
-import { addDays, israelToday, toIsrael, weekdayOf } from '@/lib/israel-time'
+import { addDays, israelToday, toIsrael } from '@/lib/israel-time'
 import { useBooking, placesLeft, classState, latestRegistration } from './booking-context'
 import { ClassAction } from './ticket'
 import { BookingStatus } from './lessons-page'
@@ -18,11 +18,10 @@ export function Timetable() {
   const booking = useBooking()
   const sessions = booking?.classes ?? []
   const today = israelToday()
-  const start = addDays(today, -weekdayOf(today))
   const [week, setWeek] = useState(0)
   const [chosen, setChosen] = useState<string | null>(null)
   const language = i18n.resolvedLanguage ?? 'he'
-  const days = Array.from({ length: 7 }, (_, index) => addDays(start, week * 7 + index))
+  const days = Array.from({ length: 7 }, (_, index) => addDays(today, week * 7 + index))
   const on = (date: string) => sessions.filter((session) => toIsrael(session.startsAt).date === date)
   const shown = days.filter((date) => on(date).length > 0 && (!chosen || chosen === date))
   const turn = (step: number) => { setWeek(week + step); setChosen(null) }
@@ -64,7 +63,7 @@ export function Timetable() {
         })}
       </div>
 
-      {shown.length === 0 && <p className="mt-6 text-base font-semibold text-muted-foreground">{t('booking.emptyTitle')}</p>}
+      {shown.length === 0 && <p className="mt-6 text-base font-semibold text-muted-foreground">{t(sessions.length ? 'booking.emptyWeek' : 'booking.emptyTitle')}</p>}
       {shown.map((date) => (
         <div key={date} className="mt-6">
           <h3 className="font-display text-lg font-bold text-accent-foreground">

@@ -1,4 +1,4 @@
-import { beforeAll, expect, test } from "bun:test";
+import { beforeAll, expect, spyOn, test } from "bun:test";
 import type { ClassSummary } from "@class-kit/react";
 import { fake, open, press, setupSite, text, host, settle } from "./support/app";
 import { fakeSession } from "./support/fake-class-kit";
@@ -87,7 +87,7 @@ test("every class state shows its label and action in priority order", async () 
 	await open("#/lessons");
 	for (const item of cases) {
 		const card = ticket(item.name);
-		expect(card.textContent).toContain(item.label);
+		expect(card.querySelector(".stamp")?.textContent ?? actions(card).find((action) => action === item.label)).toBe(item.label);
 		expect(actions(card).filter((action) => action !== "Details")).toEqual(item.action ? [item.action] : []);
 	}
 });
@@ -190,5 +190,66 @@ test("class details show the rows and registration action appropriate to its sta
 	expect(Array.from(drawer("External").querySelectorAll("dt")).map((node) => node.textContent)).toEqual(["Time", "Location"]);
 	expect(drawer("Full").textContent).toContain("Class full");
 	expect(drawer("Approved").textContent).toContain("Your place is reserved");
-	expect(Array.from(drawer("Open").querySelectorAll("button")).map((node) => node.textContent)).toContain("Register");
+	const { act } = await import("react");
+	await act(async () => ticket("Open").querySelector<HTMLButtonElement>("button[aria-expanded]")!.click());
+	expect(drawer("Open").open).toBe(true);
+	const register = Array.from(drawer("Open").querySelectorAll("button")).find((button) => button.textContent === "Register")!;
+	await act(async () => register.click());
+	await settle();
+	expect(drawer("Open").open).toBe(false);
+	expect(fake.bookingCalls).toContain("classes.register open");
+});
+
+test("from Friday the timetable includes Sunday and the hero prefers the next approved class", async () => {
+	const clock = spyOn(Date, "now").mockReturnValue(Date.parse("2027-01-01T10:00:00Z"));
+	try {
+		signedIn();
+		const openSunday = lesson({ id: "sunday", name: "Sunday open", startsAt: "2027-01-03T10:00:00Z", endsAt: "2027-01-03T11:00:00Z" });
+		const approved = lesson({ id: "approved", name: "Later approved", startsAt: "2027-01-04T10:00:00Z", endsAt: "2027-01-04T11:00:00Z" });
+		fake.publicClasses = [approved, openSunday];
+		fake.registrations = [registration(approved, "approved")];
+		await open("");
+		const timetable = host.querySelector("#timetable")!;
+		expect(timetable.textContent).toContain("Sunday open");
+		expect(host.querySelector(".admit")?.textContent).toContain("Later approved");
+		expect(host.querySelector(".admit")?.textContent).not.toContain("Sunday open");
+		await press("Next week");
+		expect(timetable.textContent).toContain("No classes this week.");
+		expect(timetable.textContent).not.toContain("No classes are open for registration yet");
+		fake.registrations = [];
+		await open("");
+		expect(host.querySelector(".admit .admit-button")?.textContent).toBe("Register");
+		fake.session = null;
+		await open("");
+		expect(host.querySelector(".admit .admit-button")?.textContent).toBe("Sign in to register");
+		fake.publicClasses = [];
+		await open("");
+		expect(host.querySelector("#timetable")?.textContent).toContain("No classes are open for registration yet");
+	} finally {
+		clock.mockRestore();
+	}
+});
+
+test("home lesson cards group by name and place and show sessions on the nearest date", async () => {
+	const clock = spyOn(Date, "now").mockReturnValue(Date.parse("2027-01-01T10:00:00Z"));
+	try {
+		fake.publicClasses = [
+			lesson({ id: "one", name: "Open dance", location: "Studio A", startsAt: "2027-01-03T10:00:00Z", endsAt: "2027-01-03T11:00:00Z" }),
+			lesson({ id: "two", name: "Open dance", location: "Studio A", startsAt: "2027-01-03T11:00:00Z", endsAt: "2027-01-03T12:00:00Z" }),
+			lesson({ id: "later", name: "Open dance", location: "Studio A", startsAt: "2027-01-05T14:00:00Z", endsAt: "2027-01-05T15:00:00Z" }),
+			lesson({ id: "place", name: "Open dance", location: "Studio B", startsAt: "2027-01-03T10:00:00Z", endsAt: "2027-01-03T11:00:00Z" }),
+			lesson({ id: "name", name: "Other dance", location: "Studio A", startsAt: "2027-01-03T10:00:00Z", endsAt: "2027-01-03T11:00:00Z" }),
+		];
+		await open("");
+		const cards = Array.from(host.querySelectorAll("#group-hipHop article"));
+		expect(cards).toHaveLength(3);
+		const group = cards.find((card) => card.textContent?.includes("Open dance") && card.textContent.includes("Studio A"))!;
+		expect(group.textContent).toContain("12:00 – 13:00");
+		expect(group.textContent).toContain("13:00 – 14:00");
+		expect(group.textContent).not.toContain("16:00 – 17:00");
+		expect(cards.some((card) => card.textContent?.includes("Studio B"))).toBe(true);
+		expect(cards.some((card) => card.textContent?.includes("Other dance"))).toBe(true);
+	} finally {
+		clock.mockRestore();
+	}
 });

@@ -6,7 +6,7 @@ import { toIsrael } from "@/lib/israel-time";
 import { EDanceStyle, styleOf, CLASS_NOTE } from "./class-fields";
 import { useBooking, classState, latestRegistration, placesLeft } from "./booking-context";
 import { ClassAction } from "./ticket";
-import { TicketShell, TicketTime } from "./ticket-shell";
+import { TicketShell, TicketTime } from "@/components/lessons/ticket-shell";
 
 export function LiveLessonCards({ style }: { style: EDanceStyle }) {
 	const { t } = useTranslation();

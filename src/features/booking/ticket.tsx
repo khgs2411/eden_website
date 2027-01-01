@@ -2,13 +2,12 @@ import { useId, useState } from "react";
 import type { ClassSummary, CustomerRegistration } from "@class-kit/react";
 import { useTranslation } from "react-i18next";
 import { useModal } from "@/components/ui/use-modal";
-import { Button } from "@/components/ui/button";
 import { ISRAEL_ZONE, toIsrael } from "@/lib/israel-time";
-import { TicketShell, TicketTime } from "./ticket-shell";
+import { TicketShell, TicketTime } from "@/components/lessons/ticket-shell";
 import { CLASS_NOTE, TICKET_LINK, ticketLinkOf } from "./class-fields";
 import { classState, latestRegistration, placesLeft, useBooking } from "./booking-context";
 
-export function ClassAction({ lesson }: { lesson: ClassSummary }) {
+export function ClassAction({ lesson, admit = false, onComplete }: { lesson: ClassSummary; admit?: boolean; onComplete?: () => void }) {
 	const { t } = useTranslation();
 	const booking = useBooking();
 	const [busy, setBusy] = useState(false);
@@ -23,6 +22,7 @@ export function ClassAction({ lesson }: { lesson: ClassSummary }) {
 			await (state === "open" ? booking.register(lesson) : booking.cancel(registration!));
 		} finally {
 			setBusy(false);
+			onComplete?.();
 		}
 	}
 	return (
@@ -30,7 +30,7 @@ export function ClassAction({ lesson }: { lesson: ClassSummary }) {
 			{state === "external" ? (
 				<a className="book-button book-button-line" href={ticketLinkOf(lesson.customData?.[TICKET_LINK])} target="_blank" rel="noreferrer">{t("booking.external")}</a>
 			) : state === "open" ? (
-				<Button className="book-button" disabled={busy} onClick={() => void act()}>{t(booking.signedIn ? "booking.register" : "booking.signIn")}</Button>
+				<button type="button" className={admit ? "admit-button disabled:opacity-50" : "book-button disabled:opacity-50"} disabled={busy} onClick={() => void act()}>{t(booking.signedIn ? "booking.register" : "booking.signIn")}</button>
 			) : (
 				<>
 					<span className={`stamp ${state === "pending" ? "stamp-pending" : ""}`}>{t(`booking.${state}`)}</span>
@@ -78,11 +78,11 @@ export function ClassTicket({ lesson }: { lesson: ClassSummary }) {
 							]),
 						].map(([label, value]) => <div key={String(label)} className="flex justify-between gap-4 border-b border-border py-3"><dt className="text-muted-foreground">{label}</dt><dd className="text-end font-semibold">{value}</dd></div>)}
 					</dl>
-					{state === "open" && <ClassAction lesson={lesson} />}
+					{state === "open" && <ClassAction lesson={lesson} onComplete={() => setDetails(false)} />}
 				</div>
 			</dialog>
-			<div className="flex flex-wrap items-center justify-between gap-2">
-				<button className="text-sm underline" aria-expanded={details} onClick={() => setDetails(!details)}>{t("booking.details")}</button>
+			<div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+				<button className="min-h-11 text-sm underline" aria-expanded={details} onClick={() => setDetails(!details)}>{t("booking.details")}</button>
 				<ClassAction lesson={lesson} />
 			</div>
 		</TicketShell>

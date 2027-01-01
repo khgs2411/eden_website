@@ -52,7 +52,7 @@ export function HeroTicket() {
               </>
             ) : (
               <>
-                <ClassAction lesson={session} />
+                <ClassAction lesson={session} admit />
                 <span className="text-sm font-bold">{t('booking.places', { count: placesLeft(session) })}</span>
               </>
             )}

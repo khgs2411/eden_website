@@ -30,7 +30,7 @@ export function useBookingData(): BookingData {
 	useEffect(() => {
 		if (!client || loading) return;
 		let current = true;
-		const now = new Date();
+		const now = new Date(Date.now());
 		const range = { start: now.toISOString(), end: fromIsrael(addDays(toIsrael(now).date, 13 * 7), toIsrael(now).time) };
 		async function load() {
 			const [classes, registrations] = await Promise.all([
