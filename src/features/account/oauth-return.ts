@@ -7,8 +7,13 @@ export function rememberAccountSignIn(returnTo: Page) {
 	sessionStorage.setItem(returnKey, returnTo);
 }
 
-export function takeAccountSignIn(): Page | null {
+export function peekAccountSignIn(): Page | null {
 	const pending = sessionStorage.getItem(returnKey) as Page | null;
-	sessionStorage.removeItem(returnKey);
 	return pending && readPage(pageHref(pending));
+}
+
+export function takeAccountSignIn(): Page | null {
+	const pending = peekAccountSignIn();
+	sessionStorage.removeItem(returnKey);
+	return pending;
 }

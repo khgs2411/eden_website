@@ -1,3 +1,5 @@
+import { LessonsPage } from "@/features/booking/lessons-page";
+import { peekAccountSignIn } from "./oauth-return";
 import { DocumentPage } from "@/features/documents/document-page";
 import type { AccountPageName } from "@/lib/page";
 import { AuthPage } from "./auth-page";
@@ -16,7 +18,9 @@ export function AccountPage({ page }: { page: AccountPageName }) {
 function PageBody({ page }: { page: AccountPageName }) {
 	switch (page) {
 		case "auth":
-			return <AuthPage />;
+			return <AuthPage returnTo={peekAccountSignIn() ?? "profile"} />;
+		case "lessons":
+			return <LessonsPage />;
 		case "profile":
 			return <ProfilePage />;
 		case "terms":

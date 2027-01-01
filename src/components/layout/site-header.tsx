@@ -42,6 +42,7 @@ export function SiteHeader({
 
   const accountPage: Page = signedIn ? 'profile' : 'auth'
   const accountLinks: { page: Page; label: string }[] = [
+    { page: "lessons", label: t("booking.title") },
     { page: accountPage, label: t(signedIn ? 'account.area' : 'account.signInUp') },
     ...(canManage ? [{ page: 'manage' as const, label: t('manage.entry') }] : []),
     { page: 'terms', label: t('documents.terms') },

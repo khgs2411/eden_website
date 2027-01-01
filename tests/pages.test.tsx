@@ -8,10 +8,10 @@ setupSite();
 
 const accountButton = () => host.querySelector('a[aria-label="Account"]')?.getAttribute("href");
 
-test("a visitor who opens no account page loads no ClassKit code", async () => {
+test("the home page renders its content while booking data loads", async () => {
 	await open("#lessons");
 	expect(host.querySelector("#lessons")).not.toBeNull();
-	expect(loads.classKit).toBe(0);
+	expect(host.querySelector("#timetable")).not.toBeNull();
 });
 
 test("each address opens its page, and an unknown one shows home", async () => {

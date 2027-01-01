@@ -3,6 +3,7 @@ import i18n from "@/i18n";
 
 const copy = {
 	he: {
+		booking: { style: "סגנון", "hip-hop": "Hip-Hop", vogue: "Vogue", other: "אחר", ticketLink: "קישור לרכישת כרטיס", note: "הערה", invalidLink: "יש להזין כתובת HTTPS תקינה" },
 		brand: "ניהול",
 		screens: "מסכי הניהול",
 		toSite: "לאתר",
@@ -196,6 +197,7 @@ const copy = {
 		},
 	},
 	en: {
+		booking: { style: "Style", "hip-hop": "Hip-Hop", vogue: "Vogue", other: "Other", ticketLink: "Ticket link", note: "Note", invalidLink: "Enter a valid HTTPS address." },
 		brand: "Manage",
 		screens: "Console screens",
 		toSite: "To the site",
@@ -393,6 +395,7 @@ const copy = {
 		},
 	},
 	ru: {
+		booking: { style: "Стиль", "hip-hop": "Hip-Hop", vogue: "Vogue", other: "Другой", ticketLink: "Ссылка на билет", note: "Примечание", invalidLink: "Введите корректный адрес HTTPS." },
 		brand: "Управление",
 		screens: "Разделы управления",
 		toSite: "На сайт",

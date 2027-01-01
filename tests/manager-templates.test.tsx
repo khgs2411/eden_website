@@ -22,13 +22,18 @@ const click = (selector: string) => act(async () => host.querySelector<HTMLInput
 const level = { key: "level", label: "Level", type: "text", required: false, visible: true } as const;
 const lengthField = { key: "duration_minutes", label: "Duration in minutes", type: "number", required: false, visible: false };
 
-test("a new template keeps its length in a hidden field of its own", async () => {
+const ticketField = { key: "ticket_link", label: "Ticket link", type: "URL", required: false, visible: true };
+const noteField = { key: "note", label: "Note", type: "text", required: false, visible: true };
+
+test("a new template declares its public booking fields and keeps its length hidden", async () => {
 	await openTemplates();
 	await press("New template");
 	await type("name", "Kizomba");
 	await type("place", "Hall");
 	await type("minutes", "90");
 	await type("places", "8");
+	await type("ticketLink", "https://example.com/tickets");
+	await type("note", "Pay at the door");
 	await submit();
 
 	expect(fake.writes).toEqual([
@@ -36,14 +41,15 @@ test("a new template keeps its length in a hidden field of its own", async () =>
 			"templates.create",
 			{
 				name: "Kizomba",
+				category: "other",
 				description: null,
 				defaultLocation: "Hall",
 				defaultCapacity: 8,
 				defaultRegistrationPolicy: "approval_required",
 				defaultVisibility: "public",
 				defaultMembershipRequirement: "none",
-				customFields: [lengthField],
-				customDefaults: { duration_minutes: 90 },
+				customFields: [lengthField, ticketField, noteField],
+				customDefaults: { duration_minutes: 90, ticket_link: "https://example.com/tickets", note: "Pay at the door" },
 			},
 		],
 	]);
@@ -59,7 +65,7 @@ test("editing a template keeps its other fields, and updates upcoming classes on
 	await click('input[name="apply"]');
 	await submit();
 
-	const fields = { templateId: "bachata", customFields: [level, lengthField], customDefaults: { level: "open", duration_minutes: 75 } };
+	const fields = { templateId: "bachata", customFields: [level, lengthField, ticketField, noteField], customDefaults: { level: "open", duration_minutes: 75 } };
 	expect(fake.writes).toMatchObject([
 		["templates.update", { ...fields, applyToUpcomingLessons: true }],
 		["templates.update", { ...fields, applyToUpcomingLessons: false }],

@@ -46,6 +46,7 @@ test("a new class is saved as a draft at the Israel time typed, in winter and in
 
 	const fields = {
 		name: "Salsa night",
+		category: "other",
 		capacity: 12,
 		location: "Studio",
 		registrationPolicy: "approval_required",
@@ -62,7 +63,7 @@ test("a new class is saved as a draft at the Israel time typed, in winter and in
 });
 
 test("a class from a template starts with the template's details and length", async () => {
-	fake.templates = [templateOf({ id: "bachata" })];
+	fake.templates = [templateOf({ id: "bachata", category: "vogue" })];
 	await openClasses();
 	await press("New class");
 	const select = host.querySelector<HTMLSelectElement>('select[name="template"]')!;
@@ -75,6 +76,7 @@ test("a class from a template starts with the template's details and length", as
 
 	expect(fake.writes[0]![1]).toMatchObject({
 		templateId: "bachata",
+		category: "vogue",
 		name: "Bachata",
 		location: "Hall",
 		capacity: 10,
@@ -105,6 +107,7 @@ test("each action on a class writes that change to it", async () => {
 			{
 				classId: "one",
 				name: "Salsa",
+				category: "other",
 				startsAt: "2099-06-07T15:30:00.000Z",
 				endsAt: "2099-06-07T16:30:00.000Z",
 				capacity: 14,
