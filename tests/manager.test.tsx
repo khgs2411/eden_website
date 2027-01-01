@@ -74,7 +74,7 @@ test("a sign-in that started on the console ends there, by email and through Goo
 	expect(dom.location.hash).toBe("#/manage");
 	expect(consoleMenu()).not.toBeNull();
 
-	fake.setSession(null);
+	await act(async () => fake.setSession(null));
 	fake.googleLeaves = true;
 	await open("#/manage");
 	await press("Continue with Google");
