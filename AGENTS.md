@@ -38,7 +38,9 @@ Install dependencies with `bun install --frozen-lockfile` (SSH access to the pri
 
 A push to `master` deploys `dist/` to GitHub Pages through `.github/workflows/deploy-pages.yml`.
 
-Automated feature work must follow `docs/deployment/development-guideline.md`: use a feature branch, isolated worktree, `--no-ff` merge into `master`, push, then delete the worktree and branch.
+A push to `staging` deploys the preview, where the customer approves roadmap work before `staging` merges into `master`. See `docs/deployment/release-flow.md`.
+
+Automated feature work must follow `docs/deployment/development-guideline.md`: use a feature branch, isolated worktree, `--no-ff` merge into `staging` for roadmap work or `master` for a small fix, push, then delete the worktree and branch.
 
 ## Security & Configuration Tips
 

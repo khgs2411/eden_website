@@ -8,6 +8,8 @@ The goal is a readable `master` history where each feature appears as a clear `-
 
 ## Required Workflow
 
+The steps below are for small fixes to the current site. Roadmap work merges into `staging` instead of `master`, and waits there for approval: see [Approval and release flow](release-flow.md).
+
 Never work directly on `master` for a feature request.
 
 1. Start from an up-to-date `master`.
