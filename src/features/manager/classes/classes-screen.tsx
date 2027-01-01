@@ -28,7 +28,7 @@ export function ClassesScreen() {
 
 	const load = useCallback(async () => {
 		const [{ classes }, templates] = await Promise.all([
-			api.classes.list({ range: past ? pastRange() : upcomingRange() }),
+			api.classes.list({ range: past ? pastRange() : upcomingRange(), fields: ["registeredUsersCount"] }),
 			readsTemplates ? api.templates.list().then((answer) => answer.templates) : [],
 		]);
 		const ordered = classes.toSorted((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
@@ -129,6 +129,7 @@ export function ClassesScreen() {
 										),
 									},
 									{ key: "places", label: t("fields.places"), wideOnly: true, cell: (lesson) => lesson.capacity },
+									{ key: "registered", label: t("requests.registered"), cell: (lesson) => lesson.registeredUsersCount ?? 0 },
 									{ key: "state", label: t("state"), cell: (lesson) => <ClassTag lesson={lesson} /> },
 								]}
 							/>

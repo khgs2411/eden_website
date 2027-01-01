@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 import { Check, control, Labelled, TextField } from "../fields";
 import { FormDialog } from "../form-dialog";
 import { PolicyField } from "../policy-field";
-import { DEFAULT_LENGTH, lengthOf, withLength } from "./template-model";
+import { CLASS_NOTE, EDanceStyle, TICKET_LINK, styleOf, ticketLinkOf } from "@/features/booking/class-fields";
+import { Problem } from "../failure";
+import { DEFAULT_LENGTH, lengthOf, withTemplateFields } from "./template-model";
 
 // What the approved mockup offers for a new template.
 const NEW_PLACES = 14;
@@ -22,13 +24,16 @@ export function TemplateForm({ template, onSaved, onClose }: Props) {
 
 	async function save(data: FormData) {
 		const text = (name: string) => String(data.get(name)).trim();
+		const link = text("ticketLink");
+		if (link && !ticketLinkOf(link)) throw new Problem("booking.invalidLink");
 		const fields = {
+			category: styleOf(text("style")),
 			name: text("name"),
 			description: text("description") || null,
 			defaultLocation: text("place"),
 			defaultCapacity: Number(text("places")),
 			defaultRegistrationPolicy: text("policy") as RegistrationPolicy,
-			...withLength(Number(text("minutes")), template),
+			...withTemplateFields(Number(text("minutes")), link, text("note"), template),
 		};
 		const saved = template
 			? await api.update({ templateId: template.id, ...fields, applyToUpcomingLessons: data.has("apply") })
@@ -44,6 +49,13 @@ export function TemplateForm({ template, onSaved, onClose }: Props) {
 			onSubmit={save}
 			onClose={onClose}>
 			<TextField label={t("fields.name")} name="name" wide required defaultValue={template?.name} />
+			<Labelled label={t("booking.style")} wide>
+				<select className={control} name="style" defaultValue={styleOf(template?.category)}>
+					{Object.values(EDanceStyle).map((style) => <option key={style} value={style}>{t(`booking.${style}`)}</option>)}
+				</select>
+			</Labelled>
+			<TextField label={t("booking.ticketLink")} name="ticketLink" wide type="url" defaultValue={String(template?.custom_defaults?.[TICKET_LINK] ?? "")} />
+			<TextField label={t("booking.note")} name="note" wide defaultValue={String(template?.custom_defaults?.[CLASS_NOTE] ?? "")} />
 			<Labelled label={t("fields.description")} wide>
 				<textarea className={control} name="description" rows={2} defaultValue={template?.description ?? ""} />
 			</Labelled>

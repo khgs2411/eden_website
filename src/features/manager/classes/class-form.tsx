@@ -3,6 +3,7 @@ import { useProductContext, type ClassTemplate, type RegistrationPolicy } from "
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { addMinutes, fromIsrael, israelToday, minutesBetween, toIsrael } from "@/lib/israel-time";
+import { EDanceStyle, styleOf } from "@/features/booking/class-fields";
 import { Problem } from "../failure";
 import { control, Labelled, TextField } from "../fields";
 import { FormDialog } from "../form-dialog";
@@ -14,13 +15,14 @@ import type { Lesson } from "./class-model";
 const DEFAULT_START = "18:30";
 const DEFAULT_PLACES = 14;
 
-type Values = { name: string; date: string; start: string; end: string; places: string; place: string; policy: RegistrationPolicy };
+type Values = { style: EDanceStyle; name: string; date: string; start: string; end: string; places: string; place: string; policy: RegistrationPolicy };
 
 function fromTemplate(values: Values, template: ClassTemplate | undefined): Values {
 	if (!template) return values;
 	return {
 		...values,
 		name: template.name,
+		style: styleOf(template.category),
 		end: addMinutes(values.start, lengthOf(template)),
 		places: String(template.default_capacity),
 		place: template.default_location ?? "",
@@ -32,6 +34,7 @@ function initial(lesson: Lesson | undefined): Values {
 	if (!lesson) {
 		return {
 			name: "",
+			style: EDanceStyle.Other,
 			date: "",
 			start: DEFAULT_START,
 			end: addMinutes(DEFAULT_START, 60),
@@ -43,6 +46,7 @@ function initial(lesson: Lesson | undefined): Values {
 	const starts = toIsrael(lesson.starts_at);
 	return {
 		name: lesson.name,
+		style: styleOf(lesson.category),
 		date: starts.date,
 		start: starts.time,
 		end: toIsrael(lesson.ends_at).time,
@@ -79,6 +83,7 @@ export function ClassForm({ lesson, templates = [], templateId: chosen = "", onS
 		if (values.end <= values.start) throw new Problem("errors.endBeforeStart");
 		const fields = {
 			name: values.name.trim(),
+			category: values.style,
 			startsAt: fromIsrael(values.date, values.start),
 			endsAt: fromIsrael(values.date, values.end),
 			capacity: Number(values.places),
@@ -123,6 +128,11 @@ export function ClassForm({ lesson, templates = [], templateId: chosen = "", onS
 					</select>
 				</Labelled>
 			)}
+			<Labelled label={t("booking.style")} wide>
+				<select className={control} name="style" value={values.style} onChange={(event) => set({ style: styleOf(event.target.value) })}>
+					{Object.values(EDanceStyle).map((style) => <option key={style} value={style}>{t(`booking.${style}`)}</option>)}
+				</select>
+			</Labelled>
 			<TextField label={t("fields.name")} name="name" wide required value={values.name} onChange={(event) => set({ name: event.target.value })} />
 			<TextField
 				label={t("fields.date")}

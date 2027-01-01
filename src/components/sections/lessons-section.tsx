@@ -7,6 +7,10 @@ import { LessonVideos } from '@/components/lessons/lesson-videos'
 import { Marquee } from '@/components/ui/marquee'
 import { Reveal } from '@/components/ui/reveal'
 import { SectionHeading } from '@/components/ui/section-heading'
+import { Timetable } from '@/features/booking/timetable'
+import { LiveLessonCards } from '@/features/booking/live-lesson-cards'
+import { useBooking } from '@/features/booking/booking-context'
+import { EDanceStyle } from '@/features/booking/class-fields'
 import { lessonGroups } from '@/data/site'
 
 // Untranslated style terms, so the band reads the same in every language.
@@ -14,6 +18,7 @@ const marqueeItems = ['VOGUE NEW WAY', 'HIP-HOP', 'BALLROOM', 'WORKSHOPS'] as co
 
 export function LessonsSection() {
   const { t } = useTranslation()
+  const booking = useBooking()
 
   return (
     <section id="lessons" data-feedback-section="lessons" data-feedback-label={t('nav.lessons')} className="relative z-20 -mt-36 bg-transparent pb-16 pt-6">
@@ -23,6 +28,7 @@ export function LessonsSection() {
       />
 
       <div className="mt-14 grid gap-16 px-5">
+        <Timetable />
         {lessonGroups.map((group, groupIndex) => {
           const groupTitle = t(`lessons.groups.${group.id}`)
           const videoLabel = t(`lessons.videosCtaOverrides.${group.id}`, { defaultValue: t('lessons.videosCta', { title: groupTitle }) })
@@ -30,10 +36,12 @@ export function LessonsSection() {
           return (
             <div key={group.id} id={`group-${group.id}`} data-feedback-section={`group-${group.id}`} data-feedback-label={groupTitle} className="scroll-mt-20">
               <Reveal>
-                <SectionHeading index={groupIndex + 1} title={groupTitle} />
+                <SectionHeading index={groupIndex + 2} title={groupTitle} />
               </Reveal>
               <div className="grid gap-3.5">
-                {group.lessons.map((lesson, index) => (
+                {booking?.kind === "loaded" && (group.id === "vogueWorkshops" || group.id === "hipHop") ? (
+                  <LiveLessonCards style={group.id === "vogueWorkshops" ? EDanceStyle.Vogue : EDanceStyle.HipHop} />
+                ) : group.lessons.map((lesson, index) => (
                   <div key={lesson.id}>
                     <Reveal delay={index * 80}>
                       <LessonCard lesson={lesson} index={index} />
@@ -56,7 +64,7 @@ export function LessonsSection() {
           )
         })}
 
-        <LessonFit index={lessonGroups.length + 1} />
+        <LessonFit index={lessonGroups.length + 2} />
       </div>
     </section>
   )

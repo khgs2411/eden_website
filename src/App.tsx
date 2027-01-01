@@ -8,23 +8,29 @@ import { SiteHeader } from '@/components/layout/site-header'
 import { HeroSection } from '@/components/sections/hero-section'
 import { LessonsSection } from '@/components/sections/lessons-section'
 import { PrivateLessonSection } from '@/components/sections/private-lesson-section'
+import { BookingContext, type BookingData } from "@/features/booking/booking-context"
 import type { AccountSession } from '@/features/account/account-root'
 import { useTheme } from '@/hooks/use-theme'
 import { getDrawerSide, getPreferredLocale, type DrawerSide } from '@/lib/locale'
 import { isManagerPage, usePage } from '@/lib/page'
 
-// Public visitors never download ClassKit: it loads only for an account or console page, a saved session, or an OAuth return.
+// The home page renders immediately; the account chunk loads after the first paint.
 const AccountRoot = lazy(() => import('@/features/account/account-root'))
 
 function App() {
   const { t } = useTranslation()
   const page = usePage()
   const [classKitWanted, setClassKitWanted] = useState(shouldLoadFeedback)
+  const [booking, setBooking] = useState<BookingData | null>(null)
   const [account, setAccount] = useState<AccountSession | null>(null)
   // The console fills the window, without the site's header, footer and column.
   const inConsole = isManagerPage(page) && !!account?.canManage
   // Once loaded, ClassKit stays loaded.
   if (!classKitWanted && page) setClassKitWanted(true)
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setClassKitWanted(true))
+    return () => window.cancelAnimationFrame(frame)
+  }, [])
   const leftPage = useRef(page)
   useEffect(() => {
     // The home sections were not mounted while a page showed, so the browser could not scroll to the link's target.
@@ -102,20 +108,24 @@ function App() {
           <AccountRoot
             page={page}
             onSession={setAccount}
+            onBooking={setBooking}
             theme={theme}
             onThemeToggle={toggleTheme}
             menuOpen={menuOpen}
           />
         </Suspense>
       )}
+      {!inConsole && booking?.signedIn && booking.message && <div className="fixed bottom-4 left-1/2 z-50 flex w-[min(90vw,var(--shell-width))] -translate-x-1/2 items-center justify-between gap-2 rounded border border-border bg-background p-3 shadow-lg"><p role="status">{t(`booking.${booking.message}`)}</p><button className="underline" onClick={booking.dismissMessage}>{t("feedback.close")}</button></div>}
       {!page && (
         <>
+          <BookingContext.Provider value={booking}>
           <div className="bg-background">
             <HeroSection theme={theme} />
             <LessonsSection />
           </div>
           <PrivateLessonSection />
           <SiteFooter />
+          </BookingContext.Provider>
         </>
       )}
     </main>

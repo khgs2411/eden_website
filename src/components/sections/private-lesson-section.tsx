@@ -6,7 +6,7 @@ import { SectionHeading } from '@/components/ui/section-heading'
 import { lessonGroups } from '@/data/site'
 
 // Section numbering continues after the lesson groups and the "who is this for" spread.
-const sectionIndex = lessonGroups.length + 2
+const sectionIndex = lessonGroups.length + 3
 
 export function PrivateLessonSection() {
   const { t } = useTranslation()
