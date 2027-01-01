@@ -57,7 +57,11 @@ function AccountLayer({ page, onSession, onThemeToggle, ...feedback }: AccountRo
 	return (
 		<>
 			{!isManagerPage(page) && <FeedbackLayer {...feedback} />}
-			{isManagerPage(page) ? <ManagerGate page={page} theme={feedback.theme} onThemeToggle={onThemeToggle} /> : page && <AccountPage key={page} page={page} />}
+			{isManagerPage(page) ? (
+				<ManagerGate page={page} theme={feedback.theme} onThemeToggle={onThemeToggle} />
+			) : (
+				page && <AccountPage key={page} page={page} />
+			)}
 		</>
 	);
 }

@@ -80,7 +80,11 @@ export function ChangesScreen({ theme }: { theme: string }) {
 								columns={[
 									{ key: "request", label: t("changes.request"), cell: (request) => request.title ?? request.description.split("\n")[0] },
 									{ key: "type", label: t("changes.type"), wideOnly: true, cell: (request) => t(`changes.types.${request.type}`) },
-									{ key: "sent", label: t("changes.sent"), cell: (request) => new Date(request.created_at).toLocaleDateString(i18n.resolvedLanguage) },
+									{
+										key: "sent",
+										label: t("changes.sent"),
+										cell: (request) => new Date(request.created_at).toLocaleDateString(i18n.resolvedLanguage),
+									},
 									{ key: "status", label: t("changes.state"), cell: (request) => <StatusTag status={request.status} /> },
 								]}
 							/>

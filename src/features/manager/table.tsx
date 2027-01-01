@@ -21,7 +21,9 @@ export function Table<Row extends { id: string }>({
 			<thead>
 				<tr>
 					{columns.map((column) => (
-						<th key={column.key} className={cn("border-b border-border px-2.5 pb-2 text-start text-sm font-semibold text-muted-foreground", hidden(column))}>
+						<th
+							key={column.key}
+							className={cn("border-b border-border px-2.5 pb-2 text-start text-sm font-semibold text-muted-foreground", hidden(column))}>
 							{column.label}
 						</th>
 					))}
@@ -29,11 +31,7 @@ export function Table<Row extends { id: string }>({
 			</thead>
 			<tbody>
 				{rows.map((row) => (
-					<tr
-						key={row.id}
-						className={cn("cursor-pointer hover:bg-muted", row.id === selected && "bg-muted")}
-						aria-selected={row.id === selected}
-						onClick={() => onSelect(row)}>
+					<tr key={row.id} className={cn("cursor-pointer hover:bg-muted", row.id === selected && "bg-muted")} onClick={() => onSelect(row)}>
 						{columns.map((column, index) => (
 							<td
 								key={column.key}
@@ -43,7 +41,10 @@ export function Table<Row extends { id: string }>({
 									hidden(column),
 								)}>
 								{index === 0 ? (
-									<button type="button" className="cursor-pointer text-start text-base font-semibold">
+									<button
+										type="button"
+										aria-current={row.id === selected || undefined}
+										className="cursor-pointer text-start text-base font-semibold">
 										{column.cell(row)}
 									</button>
 								) : (

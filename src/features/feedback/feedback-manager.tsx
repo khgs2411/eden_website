@@ -6,17 +6,7 @@ import { RequestSheet } from "./request-sheet";
 import type { SpotContext } from "./request-model";
 
 type Surface = { kind: "idle" } | { kind: "picking" } | { kind: "form"; context: Record<string, unknown>; open: boolean };
-export function FeedbackManager({
-	client,
-	userId,
-	theme,
-	menuOpen,
-}: {
-	client: ClassKitClient;
-	userId: string;
-	theme: string;
-	menuOpen: boolean;
-}) {
+export function FeedbackManager({ client, userId, theme, menuOpen }: { client: ClassKitClient; userId: string; theme: string; menuOpen: boolean }) {
 	const { t } = useTranslation();
 	const [surface, setSurface] = useState<Surface>({ kind: "idle" });
 	const button = useRef<HTMLButtonElement>(null);

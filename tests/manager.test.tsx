@@ -1,10 +1,15 @@
-import { expect, test } from "bun:test";
+import { beforeAll, expect, test } from "bun:test";
 import { act } from "react";
 import { dom } from "./support/dom";
 import { changeRequest, fakeSession } from "./support/fake-class-kit";
 import { fake, host, open, press, settle, setupSite, submit, text, type } from "./support/app";
 
 setupSite();
+// A first, cold load of these lazy chunks can outlast settle().
+beforeAll(async () => {
+	await import("../src/features/account/account-root");
+	await import("../src/features/manager/console");
+});
 
 function asManager() {
 	fake.permissions = ["product_change_requests.manage"];
@@ -31,6 +36,12 @@ test("the console opens for a manager only; anyone else signs in or is told ther
 	await open("#/manage/changes");
 	expect(consoleMenu()).not.toBeNull();
 	expect(host.querySelector("header")).toBeNull();
+
+	// A screen this account has no permission for is not offered, even by its own address.
+	fake.permissions = [];
+	await open("#/manage/changes");
+	expect(consoleMenu()?.textContent).not.toContain("Site changes");
+	expect(host.querySelector("h1")).toBeNull();
 });
 
 test("a manager whose access is still being read sees loading, not a refusal", async () => {
@@ -134,4 +145,14 @@ test("a failed load or delete says so in the console's words and can be tried ag
 	expect(fake.changes).toHaveLength(0);
 	expect(text()).toContain("Request deleted");
 	expect(text()).toContain("No requests yet");
+});
+
+test("going back from a detail returns to the row that opened it", async () => {
+	fake.changes = [changeRequest({ title: "A bigger timetable" })];
+	await openChanges();
+	const row = Array.from(host.querySelectorAll("button")).find((button) => button.textContent === "A bigger timetable")!;
+	row.focus();
+	await press("A bigger timetable");
+	await press("Back to the list");
+	expect(document.activeElement?.textContent).toBe("A bigger timetable");
 });
