@@ -56,7 +56,7 @@ test("signing in lands in the personal area, which signs out", async () => {
 	await type("password", "long-enough");
 	await submit();
 	await settle();
-	expect(heading()).toBe("Personal area");
+	expect(heading()).toBe("Hi, Dana");
 	await press("Sign out");
 	await settle();
 	expect(heading()).toBe("You're not signed in yet");

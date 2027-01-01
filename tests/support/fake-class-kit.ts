@@ -1,4 +1,4 @@
-import type { ClassKitClient, ProductDocument, ProductDocumentAcceptance } from "@class-kit/react";
+import type { ClassKitClient, ProductDocument, ProductDocumentAcceptance, ProductProfileResponse, ProductProfileUpdateResult } from "@class-kit/react";
 import type { Session } from "@supabase/supabase-js";
 import type { Acceptance } from "../../src/features/documents/use-acceptances";
 import { feedbackAuthStorageKey } from "../../src/features/feedback/activation";
@@ -16,6 +16,8 @@ export function createFakeClassKit() {
 		failure: null as string | Error | null,
 		revoked: false,
 		calls: [] as string[],
+		profile: { display_name: "Dana" as string | null, phone_number: null as string | null, metadata: {} as Record<string, unknown> },
+		profileSaveFails: false,
 		/** The published version of each document by language; a missing one is unpublished. */
 		documents: { terms: { he: 1, en: 1, ru: 1 }, health_declaration: { he: 1, en: 1, ru: 1 } } as Record<string, Record<string, number>>,
 		acceptances: [] as { documentType: string; documentLocale: string; documentVersion: number; context: string }[],
@@ -82,8 +84,19 @@ export function createFakeClassKit() {
 		},
 	};
 
+	const profile: Pick<ClassKitClient["profile"], "get" | "update"> = {
+		async get() {
+			return { data: { user: structuredClone(state.profile) } as unknown as ProductProfileResponse, error: null };
+		},
+		async update(input) {
+			if (state.profileSaveFails) return { data: null, error: { code: "internal_error", message: "boom" } };
+			state.profile = { display_name: input.displayName!, phone_number: input.phoneNumber ?? null, metadata: { ...state.profile.metadata, ...input.metadata } };
+			return { data: {} as ProductProfileUpdateResult, error: null };
+		},
+	};
+
 	return Object.assign(state, {
-		client: { authStorageKey: feedbackAuthStorageKey, productKey: "eden", product, productDocuments, auth, supabase: { auth: supabaseAuth } } as unknown as ClassKitClient,
+		client: { authStorageKey: feedbackAuthStorageKey, productKey: "eden", product, profile, productDocuments, auth, supabase: { auth: supabaseAuth } } as unknown as ClassKitClient,
 		setSession,
 		reset() {
 			Object.assign(state, structuredClone(defaults));

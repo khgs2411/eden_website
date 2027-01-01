@@ -30,17 +30,17 @@ test("the tick at sign-up is recorded once the account is active", async () => {
 	await type("email", "new@example.com");
 	await type("password", "long-enough");
 	await submit();
-	expect(heading()).toBe("Personal area");
+	expect(heading()).toBe("Hi, Dana");
 	expect(fake.acceptances.filter((item) => item.documentType === "terms")).toEqual([accepted("terms")]);
 });
 
 test("someone signed in with no recorded acceptance accepts before going on", async () => {
 	fake.setSession(fakeSession());
 	await open("#/profile");
-	expect(text()).not.toContain("dancer@example.com");
+	expect(text()).not.toContain("My details");
 	await tick();
 	await press("Accept and continue");
-	expect(text()).toContain("dancer@example.com");
+	expect(text()).toContain("My details");
 	expect(fake.acceptances).toEqual([{ ...accepted("terms"), context: "details" }]);
 });
 
@@ -49,7 +49,7 @@ test("any accepted terms version counts", async () => {
 	fake.acceptances.push(accepted("terms"));
 	fake.documents.terms = { en: 2 };
 	await open("#/profile");
-	expect(text()).toContain("dancer@example.com");
+	expect(text()).toContain("My details");
 });
 
 test("the health declaration is signed in the personal area, and a newer version offers to sign again", async () => {

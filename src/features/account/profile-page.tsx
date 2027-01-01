@@ -7,65 +7,107 @@ import { AcceptDocument } from "@/features/documents/accept-document";
 import { HealthDeclaration } from "@/features/documents/health-declaration";
 import { useAcceptances } from "@/features/documents/use-acceptances";
 import { pageHref } from "@/lib/page";
+import { ProfileForm } from "./profile-form";
+import { useProfile } from "./use-profile";
 
 export function ProfilePage() {
 	const { t } = useTranslation();
 	const { session, loading, sessionErrorCode, signOut } = useProductContext();
-	const signedIn = !!session && !sessionErrorCode;
 
-	return (
-		<>
-			<PageHead kicker={t("account.area")} title={t(loading || signedIn ? "account.area" : "profile.signedOut")} />
-			{loading ? (
+	if (loading) {
+		return (
+			<>
+				<PageHead kicker={t("account.area")} title={t("account.area")} />
 				<p className="text-sm text-muted-foreground">{t("account.loading")}</p>
-			) : signedIn ? (
-				<>
-					<PersonalArea />
-					<Button type="button" variant="outline" className="h-11 w-full" onClick={() => void signOut()}>
-						{t("account.signOut")}
-					</Button>
-				</>
-			) : (
+			</>
+		);
+	}
+	if (!session || sessionErrorCode) {
+		return (
+			<>
+				<PageHead kicker={t("account.area")} title={t("profile.signedOut")} />
 				<Button asChild className="h-11 w-full">
 					<a href={pageHref("auth")}>{t("account.signInTitle")}</a>
 				</Button>
-			)}
-		</>
-	);
-}
-
-function PersonalArea() {
-	const { t } = useTranslation();
-	const { session } = useProductContext();
-	const { state, reload } = useAcceptances();
-
-	if (state.kind === "loading") return <p className="text-sm text-muted-foreground">{t("account.loading")}</p>;
-	if (state.kind === "failed") {
-		return (
-			<Note error>
-				{t("documents.failed")}
-				<Button type="button" variant="outline" onClick={reload}>
-					{t("account.retry")}
-				</Button>
-			</Note>
-		);
-	}
-	// Terms are accepted once: any accepted version counts.
-	if (!state.acceptances.some((acceptance) => acceptance.documentType === "terms")) {
-		return (
-			<>
-				<Note>{t("profile.acceptTerms")}</Note>
-				<AcceptDocument type="terms" context="details" action={t("profile.continue")} onAccepted={reload} />
 			</>
 		);
 	}
 
 	return (
 		<>
-			<p dir="ltr" className="text-start text-sm text-muted-foreground">
-				{session?.user.email}
-			</p>
-			<HealthDeclaration acceptances={state.acceptances} onSigned={reload} />
+			<SignedIn key={session.user.id} email={session.user.email ?? ""} />
+			<Button type="button" variant="outline" className="h-11 w-full" onClick={() => void signOut()}>
+				{t("account.signOut")}
+			</Button>
+		</>
+	);
+}
+
+/** The personal area, behind the two things asked once: the terms, then a name. */
+function SignedIn({ email }: { email: string }) {
+	const { t } = useTranslation();
+	const terms = useAcceptances();
+	const profile = useProfile();
+	const area = t("account.area");
+
+	if (terms.state.kind === "failed" || profile.state.kind === "failed") {
+		return (
+			<>
+				<PageHead kicker={area} title={area} />
+				<Note error>
+					{t("documents.failed")}
+					<Button
+						type="button"
+						variant="outline"
+						onClick={() => {
+							terms.reload();
+							profile.reload();
+						}}
+					>
+						{t("account.retry")}
+					</Button>
+				</Note>
+			</>
+		);
+	}
+	if (terms.state.kind === "loading" || profile.state.kind === "loading") {
+		return (
+			<>
+				<PageHead kicker={area} title={area} />
+				<p className="text-sm text-muted-foreground">{t("account.loading")}</p>
+			</>
+		);
+	}
+
+	const { acceptances } = terms.state;
+	const { values } = profile.state;
+
+	// Terms are accepted once: any accepted version counts.
+	if (!acceptances.some((acceptance) => acceptance.documentType === "terms")) {
+		return (
+			<>
+				<PageHead kicker={t("profile.completeKicker")} title={t("profile.termsTitle")} subtitle={t("profile.acceptTerms")} />
+				<AcceptDocument type="terms" context="details" action={t("profile.continue")} onAccepted={terms.reload} />
+			</>
+		);
+	}
+	if (!values.name) {
+		return (
+			<>
+				<PageHead kicker={t("profile.completeKicker")} title={t("profile.nameTitle")} subtitle={t("profile.nameIntro")} />
+				<ProfileForm initial={values} action={t("profile.finish")} onSave={profile.save} />
+			</>
+		);
+	}
+
+	return (
+		<>
+			<PageHead kicker={area} title={t("profile.greeting", { name: values.name })} />
+			<section className="grid gap-4">
+				<h2 className="font-display text-2xl font-bold uppercase">{t("profile.details")}</h2>
+				<ProfileForm initial={values} email={email} action={t("profile.save")} onSave={profile.save} />
+			</section>
+			<HealthDeclaration acceptances={acceptances} onSigned={terms.reload} />
 		</>
 	);
 }

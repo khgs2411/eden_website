@@ -60,5 +60,5 @@ test("a sign-in started on an account page returns to the personal area", async 
 	fake.setSession(fakeSession());
 	dom.localStorage.setItem(fake.client.authStorageKey, "{}");
 	await open("");
-	expect(heading()).toBe("Personal area");
+	expect(heading()).toBe("Hi, Dana");
 });
