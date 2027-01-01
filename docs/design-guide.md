@@ -11,6 +11,7 @@ The site is a single phone-width column at every screen size. Its width has one 
 - Design for the narrow column first and only. Do not add desktop multi-column layouts or `md:`/`lg:` layout switches inside sections; they fire on viewport width even though the column stays narrow.
 - On desktop, the space beside the column holds the decorative `AmbientBackdrop` (slow vertical outlined words). It is hidden on mobile and carries no content.
 - The menu opens inside the column on all screen sizes.
+- **The manager console (`#/manage`) is the one exception.** It fills the window, with its menu beside the screen and a list next to its detail; below 1000px the menu sits on top and the detail replaces the list. Its shared pieces live in `src/features/manager/`.
 
 ## Visual Architecture
 
@@ -82,4 +83,4 @@ Interactions should move the page naturally, not overlay unrelated modals unless
 
 These pages share the pieces in `src/components/ui/`: `PageHead` (kicker, display title, accent rule), `Field`, `Note` (dashed outline), `Consent` (checkbox with a link to the document), and `TextLink` and `ButtonLink` for every link.
 
-The base rules in `src/index.css` sit outside Tailwind's layers, so they override its border, link and font utilities. A coloured border needs Tailwind's `!`, and a new link uses one of the two link pieces.
+The element rules in `src/index.css` sit in Tailwind's base layer, so a utility always wins over them. Keep new element rules in that layer.
