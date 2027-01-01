@@ -22,7 +22,7 @@ Eden runs her timetable, legal documents and settings from her own site, on a co
 | `#/manage/changes` | Change requests |
 
 - The old `#manage` address opens `#/manage`, so Eden's bookmark keeps working.
-- **Who gets in:** a signed-in person whose ClassKit context says `dashboard.can_enter`. Each screen also needs the permission for its own actions, and its nav entry is hidden without it. ClassKit enforces every permission again on the server.
+- **Who gets in:** a signed-in person whose ClassKit context says `dashboard.can_enter`. Each screen also needs the permission for its own actions, and its nav entry is hidden without it. A button whose permission the account lacks is hidden too; `classes.delete` and `schedules.delete` are not part of ClassKit's manager role until an operator grants them. ClassKit enforces every permission again on the server.
 - **Signed out:** the sign-in page shows, and a successful sign-in, Google included, returns to the console instead of the personal area.
 - **Signed in without access:** a short message with a link home. Nothing of the console loads.
 - A manager's site menu gains one entry, "ניהול", that opens the console.
@@ -49,7 +49,9 @@ Eden runs her timetable, legal documents and settings from her own site, on a co
 - Editing a template can also update upcoming generated classes, by a tick box. ClassKit leaves alone any field Eden changed on a class.
 - **Weekly time:** days, start time, length, first date, optional last date, and how many classes to create now (1 to 52, 4 by default). Classes it creates are published at once, and the dialog says so.
 - The weekly time shows its next dates; pressing one skips it or brings it back. A date that already has a class can't be skipped there, and the message points to the classes screen.
-- **Create more**, **pause or resume**, and **delete**. Deleting removes every class it made, past ones included, so the dialog gives that warning and recommends pausing. The template of a weekly time can't be changed, because ClassKit would delete its classes.
+- **Create more** makes that many new classes, on the next dates that have no class and aren't skipped. ClassKit's `generationCount` is not "how many more": it covers the first N dates counted from the weekly time's first date, skipped ones included, up to 52 and within one year. So the console works out the N that reaches the last new date. When that passes what ClassKit allows, it creates nothing and says to open a new weekly time.
+- **Pause or resume.** Resuming creates no classes. ClassKit generates on every activation and uses its own default when no count is sent, so the console sends 1, a date that already has its class.
+- **Delete** removes every class it made, past ones included, so the dialog gives that warning and recommends pausing. The template of a weekly time can't be changed, because ClassKit would delete its classes.
 
 ## Documents and settings (#27)
 
