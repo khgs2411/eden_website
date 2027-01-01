@@ -1,6 +1,8 @@
 import { isCustomerMergeApiError, useProductContext, type Customer, type CustomerMergePreview, type MergeCustomersInput } from "@class-kit/react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Note } from "@/components/ui/note";
+import { getCustomerName } from "./customer-name";
 import { buttonClass } from "../button";
 import { ConsoleDialog } from "../dialog";
 import { control, Labelled } from "../fields";
@@ -41,12 +43,16 @@ export function MergeDialog({ survivor, onClose, onSaved }: { survivor: Customer
 				await load(preview.source);
 				return;
 			}
-			const choice = (field: typeof FIELDS[number]) => ({ selection: form.get(field) === "source" ? "source" as const : "survivor" as const });
+			const choose = (field: typeof FIELDS[number]): { selection: "source" | "survivor" } => {
+				const { sourceValue, survivorValue } = preview.fieldComparisons[field];
+				if (sourceValue && !survivorValue) return { selection: "source" };
+				return { selection: form.get(field) === "source" ? "source" : "survivor" };
+			};
 			const input = request.current ?? {
 				sourceCustomerId: preview.source.customerId, survivorCustomerId: survivor.customerId,
 				previewToken: preview.previewToken, idempotencyKey: crypto.randomUUID(),
 				fieldResolutions: {
-					displayName: choice("displayName"), contactEmail: choice("contactEmail"), phoneNumber: choice("phoneNumber"),
+					displayName: choose("displayName"), contactEmail: choose("contactEmail"), phoneNumber: choose("phoneNumber"),
 					metadata: { conflicts: Object.fromEntries(preview.fieldComparisons.metadata.conflicts.map(({ key }) => [key, { selection: "survivor" as const }])) },
 				},
 			};
@@ -74,6 +80,7 @@ export function MergeDialog({ survivor, onClose, onSaved }: { survivor: Customer
 	}
 
 	return <ConsoleDialog title={t("customerMerge.title")} onClose={() => { if (!busy && !unknown) onClose(); }}>
+		{preview && <p className="mb-4 font-semibold">{t("customerMerge.direction", { source: getCustomerName(preview.source), survivor: getCustomerName(preview.survivor) })}</p>}
 		<FailureLine failure={failure} />
 		{!preview && <>
 			<p>{t("customerMerge.pick")}</p>
@@ -83,20 +90,24 @@ export function MergeDialog({ survivor, onClose, onSaved }: { survivor: Customer
 				void load(customer).finally(() => { running.current = false; setBusy(false); });
 			}} />}
 		</>}
-		{preview && <form key={preview.previewToken} className="grid gap-4" onSubmit={(event) => { event.preventDefault(); void merge(new FormData(event.currentTarget)); }}>
+		{preview && <form key={preview.previewToken} className="grid grid-cols-1 gap-4" onSubmit={(event) => { event.preventDefault(); void merge(new FormData(event.currentTarget)); }}>
 			<p>{t("customerMerge.moves", { registrations: preview.movementCounts.classRegistrations, cards: preview.movementCounts.membershipGrants, history: preview.movementCounts.membershipLedger })}</p>
 			{FIELDS.map((field) => {
 				const comparison = preview.fieldComparisons[field];
-				const selection = !comparison.survivorValue && comparison.sourceValue ? "source" : "survivor";
-				return <Labelled key={field} label={t("customerMerge." + field)} wide>
-					<select name={field} className={control} defaultValue={selection} disabled={unknown || busy}>
+				const { sourceValue, survivorValue } = comparison;
+				if (!sourceValue || !survivorValue || sourceValue === survivorValue) {
+					const value = survivorValue || sourceValue;
+					return value ? <p key={field}>{t("customerMerge." + field)}: <bdi>{value}</bdi></p> : null;
+				}
+				return <Labelled key={field} label={t("customerMerge." + field)}>
+					<select name={field} className={control} defaultValue="survivor" disabled={unknown || busy}>
 						{comparison.allowedSelections.includes("survivor") && <option value="survivor">{comparison.survivorValue || "—"}</option>}
 						{comparison.allowedSelections.includes("source") && <option value="source">{comparison.sourceValue || "—"}</option>}
 					</select>
 				</Labelled>;
 			})}
 			{preview.fieldComparisons.metadata.conflicts.map((conflict) => <p key={conflict.key}>{conflict.key}: {JSON.stringify(conflict.survivor.value)}</p>)}
-			{preview.membershipResolution.sourceGrant && preview.membershipResolution.survivorGrant && <p>{t("customerMerge.lost", { name: preview.membershipResolution.sourceGrant.membershipType.name, entries: preview.membershipResolution.sourceGrant.remainingStock ?? t("cards.unlimited") })}</p>}
+			{preview.membershipResolution.sourceGrant && preview.membershipResolution.survivorGrant && <Note error>{t("customerMerge.lost", { name: preview.membershipResolution.sourceGrant.membershipType.name, entries: preview.membershipResolution.sourceGrant.remainingStock ?? t("cards.unlimited") })}</Note>}
 			<p>{t("customerMerge.irreversible")}</p>
 			<button className={buttonClass("bad")} disabled={busy} type="submit">{t(unknown ? "retry" : "customerMerge.title")}</button>
 		</form>}

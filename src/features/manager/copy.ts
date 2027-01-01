@@ -4,6 +4,8 @@ import i18n from "@/i18n";
 const copy = {
 	he: {
 		customerCard: {
+			eventLabel: "פעולה",
+			change: "שינוי",
 			remaining: "כניסות נותרו",
 			balance: "נותרו {{remaining}} מתוך {{total}}",
 			willReturn: "הכניסה תחזור לכרטיסייה.",
@@ -43,6 +45,7 @@ const copy = {
 			},
 		},
 		customerMerge: {
+			direction: "הרשומה {{source}} תמוזג לתוך {{survivor}}.",
 			title: "מיזוג כפילות",
 			pick: "בחרי את הרשומה הכפולה בלי חשבון.",
 			moves: "יעברו הרשמות: {{registrations}}, כרטיסיות: {{cards}}, רשומות היסטוריה: {{history}}.",
@@ -335,6 +338,8 @@ const copy = {
 	},
 	en: {
 		customerCard: {
+			eventLabel: "Event",
+			change: "Change",
 			remaining: "Entries left",
 			balance: "{{remaining}} of {{total}} left",
 			willReturn: "The entry will be returned to the card.",
@@ -374,6 +379,7 @@ const copy = {
 			},
 		},
 		customerMerge: {
+			direction: "Merge {{source}} into {{survivor}}.",
 			title: "Merge duplicate",
 			pick: "Choose the duplicate record without an account.",
 			moves: "Moving registrations: {{registrations}}, cards: {{cards}}, history rows: {{history}}.",
@@ -670,6 +676,8 @@ const copy = {
 	},
 	ru: {
 		customerCard: {
+			eventLabel: "Событие",
+			change: "Изменение",
 			remaining: "Осталось посещений",
 			balance: "Осталось {{remaining}} из {{total}}",
 			willReturn: "Посещение будет возвращено в абонемент.",
@@ -709,6 +717,7 @@ const copy = {
 			},
 		},
 		customerMerge: {
+			direction: "Объединить {{source}} с {{survivor}}.",
 			title: "Объединить дубликаты",
 			pick: "Выберите дубликат без аккаунта.",
 			moves: "Перенос записей: {{registrations}}, абонементов: {{cards}}, строк истории: {{history}}.",

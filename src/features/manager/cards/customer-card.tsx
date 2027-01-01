@@ -8,6 +8,10 @@ import { fullDate } from "../dates";
 import { control, Labelled, TextField } from "../fields";
 import { FormDialog } from "../form-dialog";
 import { Failed, Loading } from "../screen-state";
+import { Table } from "../table";
+import { FailureLine } from "../failure-line";
+import { useAction } from "../use-action";
+import { useToast } from "../use-toast";
 import { useLoad } from "../use-load";
 
 export function CustomerCard({ customerId }: { customerId: string }) {
@@ -16,7 +20,9 @@ export function CustomerCard({ customerId }: { customerId: string }) {
 	const api = client!.management.memberships;
 	const canManage = capabilities.permissions.includes("memberships.manage");
 	const canAdjust = capabilities.permissions.includes("memberships.adjust_stock");
-	const [dialog, setDialog] = useState<"give" | "plus" | "minus" | "revoke">();
+	const [dialog, setDialog] = useState<"give" | "revoke">();
+	const adjustment = useAction();
+	const toast = useToast();
 	const load = useCallback(async () => {
 		const [types, grants, ledger] = await Promise.all([api.listTypes(), api.listCustomerGrants(customerId), api.listLedger({ customerId, limit: 100 })]);
 		return { now: Date.now(), types: types.membership_types, card: grants.membership_grants.find((grant) => grant.status === "active"), ledger: ledger.membership_ledger };
@@ -26,6 +32,13 @@ export function CustomerCard({ customerId }: { customerId: string }) {
 	const cardType = data?.types.find((type) => type.id === card?.membership_type_id);
 	const date = (value: string) => fullDate(toIsrael(value).date, i18n.resolvedLanguage!);
 	const entries = card?.remaining_stock ?? t("cards.unlimited");
+	const adjust = (stockDelta: number) => adjustment.run(async () => {
+		if (!card) return;
+		await api.adjustStock({ membershipGrantId: card.id, stockDelta });
+		await refresh();
+		toast(t("cards.saved"));
+	});
+	const history = data?.ledger.filter((row) => row.event_type !== "class_registration" || row.stock_delta !== 0) ?? [];
 	return <section className="mt-6">
 		<h3 className="font-display text-xl font-bold">{t("customerCard.title")}</h3>
 		{failure && <Failed message={t(failure)} onRetry={retry} />}
@@ -40,28 +53,33 @@ export function CustomerCard({ customerId }: { customerId: string }) {
 				<h4 className="font-display text-xl font-bold">{cardType?.name}</h4>
 				<p>{card.valid_until ? t("customerCard.until", { date: date(card.valid_until) }) : t("customerCard.noEnd")}</p>
 				{!usable(card, data.now) && <p className="font-semibold">{t(Date.parse(card.valid_from) > data.now ? "customerCard.future" : card.valid_until && Date.parse(card.valid_until) < data.now ? "customerCard.expired" : "customerCard.used")}</p>}
-				{card.total_stock !== null && card.remaining_stock !== null && card.valid_until !== null && <div className="mt-3 flex flex-wrap gap-1" aria-hidden="true">
+				{card.total_stock !== null && card.remaining_stock !== null && <div className="mt-3 flex flex-wrap gap-1" role="img" aria-label={t("customerCard.balance", { remaining: card.remaining_stock, total: card.total_stock })}>
 					{Array.from({ length: Math.max(card.total_stock, card.remaining_stock) }, (_, i) => <span key={i} className={`size-3 rounded-full border border-foreground ${i < Math.max(0, card.total_stock! - card.remaining_stock!) ? "bg-accent-foreground" : ""}`} />)}
 				</div>}
 			</div></div> : <p>{t("customerCard.none")}</p>}
 			<div className="mt-3 flex flex-wrap gap-2">
-				{canManage && <button className={buttonClass("go")} onClick={() => setDialog("give")}>{t(card ? "customerCard.replace" : "customerCard.give")}</button>}
+				{canManage && <button className={buttonClass("go")} disabled={adjustment.busy} onClick={() => setDialog("give")}>{t(card ? "customerCard.replace" : "customerCard.give")}</button>}
 				{card && card.remaining_stock !== null && canAdjust && <>
-					<button className={buttonClass()} onClick={() => setDialog("plus")}>{t("customerCard.plus")}</button>
-					<button className={buttonClass()} disabled={card.remaining_stock === 0} onClick={() => setDialog("minus")}>{t("customerCard.minus")}</button>
+					<button className={buttonClass()} disabled={adjustment.busy} onClick={() => void adjust(1)}>{t("customerCard.plus")}</button>
+					<button className={buttonClass()} disabled={adjustment.busy || card.remaining_stock === 0} onClick={() => void adjust(-1)}>{t("customerCard.minus")}</button>
 				</>}
-				{card && canManage && <button className={buttonClass("bad")} onClick={() => setDialog("revoke")}>{t("customerCard.revoke")}</button>}
+				{card && canManage && <button className={buttonClass("bad")} disabled={adjustment.busy} onClick={() => setDialog("revoke")}>{t("customerCard.revoke")}</button>}
 			</div>
+			<FailureLine failure={adjustment.failure} />
 			<h3 className="mt-6 font-display text-xl font-bold">{t("customerCard.history")}</h3>
-			{data.ledger.filter((row) => row.event_type !== "class_registration" || row.stock_delta !== 0).map((row) => <div key={row.id} className="flex flex-wrap justify-between gap-2 border-b border-border py-2">
-				<span>{date(row.created_at)}</span><span>{t("customerCard.event." + row.event_type)} {row.class && `${row.class.name} · ${date(row.class.starts_at)}`}</span><bdi>{row.stock_delta > 0 ? "+" : ""}{row.stock_delta}</bdi>
-			</div>)}
+			{!!history.length && <Table rows={history} columns={[
+				{ key: "date", label: t("fields.date"), cell: (row) => <bdi>{date(row.created_at)}</bdi> },
+				{ key: "event", label: t("customerCard.eventLabel"), cell: (row) => <>
+					{t("customerCard.event." + row.event_type)}
+					{row.class && <div className="text-sm text-muted-foreground"><bdi>{row.class.name}</bdi> · <bdi>{date(row.class.starts_at)}</bdi></div>}
+				</> },
+				{ key: "change", label: t("customerCard.change"), cell: (row) => row.stock_delta !== 0 && <bdi>{row.stock_delta > 0 ? "+" : ""}{row.stock_delta}</bdi> },
+			]} />}
 			{dialog === "give" && <GiveCard customerId={customerId} card={card} types={data.types.filter((type) => type.status === "active")} onClose={() => setDialog(undefined)} refresh={refresh} />}
-			{card && dialog && dialog !== "give" && <FormDialog title={t("customerCard." + dialog)} submit={"customerCard." + dialog}
-				text={dialog === "revoke" ? t("customerCard.lost", { entries }) : undefined} tone={dialog === "revoke" ? "bad" : "go"}
+			{card && dialog === "revoke" && <FormDialog title={t("customerCard.revoke")} submit="customerCard.revoke"
+				text={t("customerCard.lost", { entries })} tone="bad"
 				onClose={() => setDialog(undefined)} onSubmit={async () => {
-					if (dialog === "revoke") await api.revoke(card.id);
-					else await api.adjustStock({ membershipGrantId: card.id, stockDelta: dialog === "plus" ? 1 : -1 });
+					await api.revoke(card.id);
 					await refresh();
 					return t("cards.saved");
 				}} />}

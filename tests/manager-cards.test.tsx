@@ -1,5 +1,6 @@
+import { act } from "react";
 import { beforeAll, expect, test } from "bun:test";
-import { fake, open, press, setupSite, submit, text, type } from "./support/app";
+import { fake, host, open, press, setupSite, submit, text, type } from "./support/app";
 import { fakeSession } from "./support/fake-class-kit";
 
 setupSite();
@@ -36,7 +37,29 @@ test("expired and used-up cards remain visible and replacement uses setForCustom
 	await press("Replace card");
 	await submit();
 	expect(fake.writes.at(-1)).toMatchObject(["memberships.setForCustomer", { customerId: "dancer", membershipTypeId: "type" }]);
-	await press("− Entry");
-	await submit();
-	expect(fake.writes.at(-1)).toEqual(["memberships.adjustStock", { membershipGrantId: "grant-2", stockDelta: -1 }]);
+	const api = fake.client.management.memberships;
+	const original = api.adjustStock;
+	const held = Promise.withResolvers<void>();
+	let attempts = 0;
+	api.adjustStock = async (input) => {
+		attempts++;
+		await held.promise;
+		return original(input);
+	};
+	try {
+		const minus = Array.from(host.querySelectorAll("button")).find((button) => button.textContent === "− Entry")!;
+		const plus = Array.from(host.querySelectorAll("button")).find((button) => button.textContent === "+ Entry")!;
+		await act(async () => { minus.click(); minus.click(); plus.click(); });
+		expect(host.querySelector("dialog")).toBeNull();
+		expect(minus.disabled).toBe(true);
+		expect(plus.disabled).toBe(true);
+		expect(attempts).toBe(1);
+		await act(async () => held.resolve());
+		expect(fake.writes.at(-1)).toEqual(["memberships.adjustStock", { membershipGrantId: "grant-2", stockDelta: -1 }]);
+		expect(minus.disabled).toBe(false);
+		expect(plus.disabled).toBe(false);
+	} finally {
+		held.resolve();
+		api.adjustStock = original;
+	}
 });

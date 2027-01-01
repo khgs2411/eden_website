@@ -61,7 +61,7 @@ export function CustomersScreen() {
 								{canWrite && selected.identityStatus === "linked" && <button className={buttonClass()} onClick={() => setDialog("merge")}>{t("customerMerge.title")}</button>}
 								{capabilities.permissions.includes("customers.delete") && <button className={buttonClass("bad")} onClick={() => setDialog("delete")}>{t("deleteForever")}</button>}
 							</div>
-							<CustomerDetail customer={selected} />
+							<CustomerDetail key={revision} customer={selected} />
 						</>
 					)
 				}
