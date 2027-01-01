@@ -53,6 +53,8 @@ export function createFakeClassKit() {
 		activeGrant: null as ProductProfileResponse["memberships"]["active_grant"],
 		profileMemberships: [] as ProductProfileResponse["memberships"]["grants"],
 		classTemplates: {} as Record<string, string>,
+		cardClassesFail: false,
+		cardClassesHeld: null as Promise<void> | null,
 		/** The published version of each document by language; a missing one is unpublished. */
 		documents: { terms: { he: 1, en: 1, ru: 1 }, health_declaration: { he: 1, en: 1, ru: 1 } } as Record<string, Record<string, number>>,
 		acceptances: [] as { documentType: string; documentLocale: string; documentVersion: number; context: string }[],
@@ -68,6 +70,10 @@ export function createFakeClassKit() {
 		async list(options) {
 			state.bookingCalls.push("classes.list");
 			if (state.bookingLoadFails) return { data: null, error: { code: "internal_error", message: "Unavailable" } };
+			if (options?.filters?.templateId) {
+				await state.cardClassesHeld;
+				if (state.cardClassesFail) return { data: null, error: { code: "internal_error", message: "Unavailable" } };
+			}
 			const range = options?.range;
 			if (!range) throw new Error("Missing class range");
 			return { data: { classes: state.publicClasses.filter((lesson) => lesson.startsAt >= range.start && lesson.startsAt < range.end && (!options?.filters?.templateId || state.classTemplates[lesson.id] === options.filters.templateId)) }, error: null };

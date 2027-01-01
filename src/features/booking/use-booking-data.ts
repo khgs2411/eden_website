@@ -24,7 +24,7 @@ export function useBookingData(): BookingData {
 	const userId = session?.user.id;
 	const signedIn = !!session && !sessionErrorCode;
 	const [snapshot, setSnapshot] = useState<Snapshot>(EMPTY);
-	const [cardSnapshot, setCardSnapshot] = useState<{ owner: string | undefined; attempt: number; card: CardState } | null>(null);
+	const [cardSnapshot, setCardSnapshot] = useState<{ owner: string | undefined; card: CardState } | null>(null);
 	const [notice, setNotice] = useState<{ userId?: string; text: string } | null>(null);
 	const dismissMessage = useCallback(() => setNotice(null), []);
 	const [attempt, setAttempt] = useState(0);
@@ -52,7 +52,7 @@ export function useBookingData(): BookingData {
 			return { kind: "loaded", grant, classIds: covered.data.classes.map((lesson) => lesson.id), classNames: [...new Set(covered.data.classes.map((lesson) => lesson.name))] };
 		}
 		if (signedIn) void loadCard().catch((): CardState => ({ kind: "failed" })).then((card) => {
-			if (current) setCardSnapshot({ owner: userId, attempt, card });
+			if (current) setCardSnapshot({ owner: userId, card });
 		});
 		void load().catch(() => current && setSnapshot((previous) => previous.kind === "loaded" ? previous : { ...EMPTY, kind: "failed" }));
 		return () => { current = false; };
@@ -105,6 +105,6 @@ export function useBookingData(): BookingData {
 		setNotice({ userId, text: result });
 		return result;
 	}, [cancel, userId]);
-	const card = signedIn && cardSnapshot?.owner === userId && cardSnapshot?.attempt === attempt ? cardSnapshot.card : LOADING_CARD;
+	const card = signedIn && cardSnapshot && cardSnapshot.owner === userId ? cardSnapshot.card : LOADING_CARD;
 	return useMemo(() => ({ ...snapshot, card, registrations: signedIn && snapshot.owner === userId ? snapshot.registrations : [], signedIn, message: notice?.userId === userId ? notice?.text ?? "" : "", dismissMessage, reload, register: registerWithMessage, cancel: cancelWithMessage }), [snapshot, card, signedIn, userId, notice, dismissMessage, reload, registerWithMessage, cancelWithMessage]);
 }

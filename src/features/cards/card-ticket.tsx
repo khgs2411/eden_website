@@ -4,12 +4,16 @@ import { Note } from "@/components/ui/note";
 import { useBooking } from "@/features/booking/booking-context";
 import { ISRAEL_ZONE } from "@/lib/israel-time";
 
+import { getCardTotal } from "./card-stock";
+
 export function CardSpots({ total, remaining, hero = false }: { total: number; remaining: number; hero?: boolean }) {
 	const { t } = useTranslation();
+	const spotCount = getCardTotal(total, remaining);
+	const used = spotCount - remaining;
 	return (
-		<span role="img" aria-label={t("cards.used", { used: total - remaining, total })} className={`flex flex-wrap gap-1.5 ${hero ? "justify-end" : "max-w-36 mt-2"}`}>
-			{Array.from({ length: total }, (_, index) => (
-				<span key={index} className={`rounded-full border border-current ${hero ? "size-3" : "size-4"} ${(hero ? index < remaining : index < total - remaining) ? "bg-current" : ""}`} />
+		<span role="img" aria-label={t("cards.used", { used, total: spotCount })} className={`flex flex-wrap gap-1.5 ${hero ? "justify-end" : "max-w-36 mt-2"}`}>
+			{Array.from({ length: spotCount }, (_, index) => (
+				<span key={index} className={`rounded-full border border-current ${hero ? "size-3" : "size-4"} ${(hero ? index < remaining : index < used) ? "bg-current" : ""}`} />
 			))}
 		</span>
 	);

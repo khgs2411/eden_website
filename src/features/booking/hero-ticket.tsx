@@ -6,6 +6,7 @@ import { BookingStatus } from './lessons-page'
 import { toIsrael, ISRAEL_ZONE } from '@/lib/israel-time'
 import { pageHref } from '@/lib/page'
 import { CardSpots } from "@/features/cards/card-ticket";
+import { getCardTotal } from "@/features/cards/card-stock";
 import { lessonGroups } from '@/data/site'
 
 export function HeroTicket() {
@@ -65,7 +66,7 @@ export function HeroTicket() {
       </article>
       {covered && grant.remaining_stock !== null && grant.total_stock !== null && (
         <a href={pageHref("profile")} className="mt-3 flex min-h-11 w-full items-center justify-between gap-3 text-start">
-          <span className="text-sm font-bold">{t("booking.entriesLeft", { left: grant.remaining_stock, total: grant.total_stock })}</span>
+          <span className="text-sm font-bold">{t("booking.entriesLeft", { left: grant.remaining_stock, total: getCardTotal(grant.total_stock, grant.remaining_stock) })}</span>
           <span className="text-accent-foreground"><CardSpots total={grant.total_stock} remaining={grant.remaining_stock} hero /></span>
         </a>
       )}
