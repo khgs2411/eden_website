@@ -253,3 +253,30 @@ test("home lesson cards group by name and place and show sessions on the nearest
 		clock.mockRestore();
 	}
 });
+
+test("the profile and hero use the usable card and only show the hero count for covered counted classes", async () => {
+	signedIn();
+	const grant: import("@class-kit/react").ProductProfileMembershipGrant = {
+		id: "card", customer_id: "customer", user_id: "user", membership_type_id: "type",
+		type: { id: "type", name: "Studio card", mode: "limited_stock", renewal: "none", template_id: "studio", default_stock: 12, default_duration_days: 60, status: "active" },
+		mode: "limited_stock", valid_from: "2026-01-01", valid_until: "2099-01-01", total_stock: 12, remaining_stock: 5, status: "active", created_at: "2026-01-01", updated_at: "2026-01-01",
+	};
+	fake.profileMemberships = [grant];
+	fake.publicClasses = [lesson()];
+	fake.classTemplates = { one: "studio" };
+	await open("#/profile");
+	expect(text()).toContain("No active card right now");
+	fake.activeGrant = grant;
+	await open("#/profile");
+	expect(text()).toContain("Studio card");
+	expect(host.querySelector('[role="img"][aria-label="7 of 12 used"]')).not.toBeNull();
+	await open("");
+	expect(text()).toContain("5 of 12 entries left");
+	fake.classTemplates = { one: "other" };
+	await open("");
+	expect(text()).not.toContain("5 of 12 entries left");
+	fake.activeGrant = { ...grant, total_stock: null, remaining_stock: null };
+	await open("#/profile");
+	expect(text()).toContain("Unlimited entries");
+	expect(host.querySelector('[role="img"][aria-label="7 of 12 used"]')).toBeNull();
+});

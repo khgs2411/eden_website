@@ -5,6 +5,7 @@ import { ClassAction } from './ticket'
 import { BookingStatus } from './lessons-page'
 import { toIsrael, ISRAEL_ZONE } from '@/lib/israel-time'
 import { pageHref } from '@/lib/page'
+import { CardSpots } from "@/features/cards/card-ticket";
 import { lessonGroups } from '@/data/site'
 
 export function HeroTicket() {
@@ -26,6 +27,9 @@ export function HeroTicket() {
       </div>
     )
 
+  const card = booking.card.kind === "loaded" ? booking.card : null
+  const grant = card?.grant
+  const covered = grant && (grant.type.template_id === null || card.classIds.includes(session.id))
   const date = new Date(session.startsAt)
   const day = Number(toIsrael(date).date.slice(-2))
   return (
@@ -59,6 +63,12 @@ export function HeroTicket() {
           </div>
         </div>
       </article>
+      {covered && grant.remaining_stock !== null && grant.total_stock !== null && (
+        <a href={pageHref("profile")} className="mt-3 flex min-h-11 w-full items-center justify-between gap-3 text-start">
+          <span className="text-sm font-bold">{t("booking.entriesLeft", { left: grant.remaining_stock, total: grant.total_stock })}</span>
+          <span className="text-accent-foreground"><CardSpots total={grant.total_stock} remaining={grant.remaining_stock} hero /></span>
+        </a>
+      )}
 
     </div>
   )

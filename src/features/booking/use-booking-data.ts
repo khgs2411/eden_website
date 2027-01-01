@@ -4,9 +4,10 @@ import { addDays, fromIsrael, toIsrael } from "@/lib/israel-time";
 import { openPage } from "@/lib/page";
 import { rememberAccountSignIn } from "@/features/account/oauth-return";
 import { recordSignUpTerms } from "@/features/documents/pending-terms";
-import type { BookingData } from "./booking-context";
+import type { BookingData, CardState } from "./booking-context";
 
 type Snapshot = Pick<BookingData, "kind" | "classes" | "registrations"> & { owner?: string };
+const LOADING_CARD: CardState = { kind: "loading" };
 const EMPTY: Snapshot = { kind: "loading", classes: [], registrations: [] };
 
 function refusal(error: { code?: string; message?: string }) {
@@ -23,6 +24,7 @@ export function useBookingData(): BookingData {
 	const userId = session?.user.id;
 	const signedIn = !!session && !sessionErrorCode;
 	const [snapshot, setSnapshot] = useState<Snapshot>(EMPTY);
+	const [cardSnapshot, setCardSnapshot] = useState<{ owner: string | undefined; attempt: number; card: CardState } | null>(null);
 	const [notice, setNotice] = useState<{ userId?: string; text: string } | null>(null);
 	const dismissMessage = useCallback(() => setNotice(null), []);
 	const [attempt, setAttempt] = useState(0);
@@ -40,6 +42,18 @@ export function useBookingData(): BookingData {
 			if (classes.error || registrations?.error) throw new Error("Could not load classes");
 			if (current) setSnapshot({ kind: "loaded", owner: signedIn ? userId : undefined, classes: classes.data.classes.sort((a, b) => a.startsAt.localeCompare(b.startsAt)), registrations: registrations?.data.registrations ?? [] });
 		}
+		async function loadCard(): Promise<CardState> {
+			const profile = await client!.profile.get();
+			if (profile.error) return { kind: "failed" };
+			const grant = profile.data.memberships.active_grant;
+			if (!grant || grant.type.template_id === null) return { kind: "loaded", grant, classIds: [], classNames: [] };
+			const covered = await client!.classes.list({ range, filters: { templateId: grant.type.template_id } });
+			if (covered.error) return { kind: "failed" };
+			return { kind: "loaded", grant, classIds: covered.data.classes.map((lesson) => lesson.id), classNames: [...new Set(covered.data.classes.map((lesson) => lesson.name))] };
+		}
+		if (signedIn) void loadCard().catch((): CardState => ({ kind: "failed" })).then((card) => {
+			if (current) setCardSnapshot({ owner: userId, attempt, card });
+		});
 		void load().catch(() => current && setSnapshot((previous) => previous.kind === "loaded" ? previous : { ...EMPTY, kind: "failed" }));
 		return () => { current = false; };
 	}, [client, loading, signedIn, userId, attempt]);
@@ -91,5 +105,6 @@ export function useBookingData(): BookingData {
 		setNotice({ userId, text: result });
 		return result;
 	}, [cancel, userId]);
-	return useMemo(() => ({ ...snapshot, registrations: signedIn && snapshot.owner === userId ? snapshot.registrations : [], signedIn, message: notice?.userId === userId ? notice?.text ?? "" : "", dismissMessage, reload, register: registerWithMessage, cancel: cancelWithMessage }), [snapshot, signedIn, userId, notice, dismissMessage, reload, registerWithMessage, cancelWithMessage]);
+	const card = signedIn && cardSnapshot?.owner === userId && cardSnapshot?.attempt === attempt ? cardSnapshot.card : LOADING_CARD;
+	return useMemo(() => ({ ...snapshot, card, registrations: signedIn && snapshot.owner === userId ? snapshot.registrations : [], signedIn, message: notice?.userId === userId ? notice?.text ?? "" : "", dismissMessage, reload, register: registerWithMessage, cancel: cancelWithMessage }), [snapshot, card, signedIn, userId, notice, dismissMessage, reload, registerWithMessage, cancelWithMessage]);
 }

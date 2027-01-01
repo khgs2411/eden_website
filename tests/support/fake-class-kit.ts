@@ -50,6 +50,9 @@ export function createFakeClassKit() {
 		completeAnswer: "password_reset" as Awaited<ReturnType<ClassKitClient["auth"]["completePasswordReset"]>>["status"],
 		profile: { display_name: "Dana" as string | null, phone_number: null as string | null, metadata: {} as Record<string, unknown> },
 		profileSaveFails: false,
+		activeGrant: null as ProductProfileResponse["memberships"]["active_grant"],
+		profileMemberships: [] as ProductProfileResponse["memberships"]["grants"],
+		classTemplates: {} as Record<string, string>,
 		/** The published version of each document by language; a missing one is unpublished. */
 		documents: { terms: { he: 1, en: 1, ru: 1 }, health_declaration: { he: 1, en: 1, ru: 1 } } as Record<string, Record<string, number>>,
 		acceptances: [] as { documentType: string; documentLocale: string; documentVersion: number; context: string }[],
@@ -67,7 +70,7 @@ export function createFakeClassKit() {
 			if (state.bookingLoadFails) return { data: null, error: { code: "internal_error", message: "Unavailable" } };
 			const range = options?.range;
 			if (!range) throw new Error("Missing class range");
-			return { data: { classes: state.publicClasses.filter((lesson) => lesson.startsAt >= range.start && lesson.startsAt < range.end) }, error: null };
+			return { data: { classes: state.publicClasses.filter((lesson) => lesson.startsAt >= range.start && lesson.startsAt < range.end && (!options?.filters?.templateId || state.classTemplates[lesson.id] === options.filters.templateId)) }, error: null };
 		},
 		async listMyRegistrations({ range }) {
 			return { data: { registrations: state.registrations.filter((row) => row.class.startsAt >= range.start && row.class.startsAt < range.end) }, error: null };
@@ -169,7 +172,7 @@ export function createFakeClassKit() {
 
 	const profile: Pick<ClassKitClient["profile"], "get" | "update"> = {
 		async get() {
-			return { data: { user: structuredClone(state.profile) } as unknown as ProductProfileResponse, error: null };
+			return { data: { user: structuredClone(state.profile), memberships: { active_grant: structuredClone(state.activeGrant), grants: structuredClone(state.profileMemberships), has_active_membership: !!state.activeGrant } } as unknown as ProductProfileResponse, error: null };
 		},
 		async update(input) {
 			if (state.profileSaveFails) return { data: null, error: { code: "internal_error", message: "boom" } };
