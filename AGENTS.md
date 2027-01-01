@@ -7,6 +7,8 @@ This is a Vite + React + TypeScript marketing site. Application code lives in `s
 - `src/components/layout/` contains shared page chrome such as header, footer, and language menu.
 - `src/components/sections/` contains page sections and alternate views, including hero, lessons, about, and private lessons.
 - `src/components/ui/` contains small reusable UI primitives.
+- `src/features/account/` contains sign-in, password reset and the personal area; `src/features/documents/` contains the terms and health declaration.
+- `src/lib/page.ts` owns the page addresses (`#/profile`). Other hashes are sections of the home page.
 - `src/data/site.ts` stores lesson schedule data.
 - `src/i18n.ts` stores Hebrew, English, and Russian copy.
 - `public/assets/` contains deployable images and video assets.
@@ -32,7 +34,7 @@ For visual decisions, follow `docs/design-guide.md`.
 
 ## Testing Guidelines
 
-Install dependencies with `bun install --frozen-lockfile` (SSH access to the private ClassKit SDK is required). `npm test` runs isolated Bun/happy-dom feedback tests with fake APIs. For changes, run `npm run lint` and, when appropriate, `npm run build`. UI changes should be checked manually in Hebrew, English, and Russian, and in light/dark themes; DOM tests do not verify browser layout or native dialog focus.
+Install dependencies with `bun install --frozen-lockfile` (SSH access to the private ClassKit SDK is required). `npm test` runs isolated Bun/happy-dom tests of accounts, documents and feedback with a fake ClassKit. For changes, run `npm run lint` and, when appropriate, `npm run build`. UI changes should be checked manually in Hebrew, English, and Russian, and in light/dark themes; DOM tests do not verify browser layout or native dialog focus.
 
 ## Branching and deployment
 
@@ -44,4 +46,4 @@ Automated feature work must follow `docs/deployment/development-guideline.md`: u
 
 ## Security & Configuration Tips
 
-Do not commit `.env.local` or secrets. Public assets must work under the GitHub Pages base path; use `import.meta.env.BASE_URL` for runtime asset URLs instead of root-relative `/assets/...` paths.
+Do not commit `.env.local` or secrets. `VITE_TURNSTILE_SITE_KEY` is the public key of the password reset's bot check, and a repository variable supplies it to the staging build. Public assets must work under the GitHub Pages base path; use `import.meta.env.BASE_URL` for runtime asset URLs instead of root-relative `/assets/...` paths.

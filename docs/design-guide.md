@@ -77,3 +77,9 @@ Bidirectional text needs care in Hebrew:
 ## Interaction Patterns
 
 Interactions should move the page naturally, not overlay unrelated modals unless necessary. Use inserted panels for disclosures so surrounding content flows down. CTAs should be visibly clickable, keyboard-focusable, and consistent with the accent treatment. External signup and contact links open in a new tab.
+
+## Account and Document Pages
+
+These pages share the pieces in `src/components/ui/`: `PageHead` (kicker, display title, accent rule), `Field`, `Note` (dashed outline), `Consent` (checkbox with a link to the document), and `TextLink` and `ButtonLink` for every link.
+
+The base rules in `src/index.css` sit outside Tailwind's layers, so they override its border, link and font utilities. A coloured border needs Tailwind's `!`, and a new link uses one of the two link pieces.
