@@ -115,7 +115,7 @@ test("each action on a class writes that change to it", async () => {
 				registrationPolicy: "approval_required",
 			},
 		],
-		["classes.cancel", { classId: "one", reason: "Rain", exposeReasonToUsers: true }],
+		["classes.cancel", { classId: "one", reason: "Rain" }],
 	]);
 });
 

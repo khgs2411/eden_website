@@ -123,12 +123,11 @@ export function ClassDetail({ lesson, onChanged, onDeleted }: { lesson: Lesson; 
 					onClose={close}
 					onSubmit={async (data) => {
 						const reason = String(data.get("reason")).trim();
-						await classes.cancel(lesson.id, { reason: reason || null, exposeReasonToUsers: data.has("show") });
+						await classes.cancel(lesson.id, { reason: reason || null });
 						await Promise.all([onChanged(), refreshPending()]);
 						return t("classes.cancelled");
 					}}>
 					<TextField label={t("classes.reason")} name="reason" wide />
-					<Check label={t("classes.showReason")} name="show" defaultChecked />
 				</FormDialog>
 			)}
 			{dialog === "delete" && (
