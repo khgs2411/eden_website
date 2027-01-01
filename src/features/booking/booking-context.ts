@@ -7,6 +7,8 @@ export type BookingData = {
 	classes: ClassSummary[];
 	registrations: CustomerRegistration[];
 	signedIn: boolean;
+	message: string;
+	dismissMessage: () => void;
 	reload: () => void;
 	register: (lesson: ClassSummary) => Promise<string>;
 	cancel: (registration: CustomerRegistration) => Promise<string>;

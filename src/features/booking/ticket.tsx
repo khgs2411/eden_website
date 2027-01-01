@@ -11,7 +11,6 @@ export function ClassAction({ lesson }: { lesson: ClassSummary }) {
 	const { t } = useTranslation();
 	const booking = useBooking();
 	const [busy, setBusy] = useState(false);
-	const [message, setMessage] = useState("");
 	if (!booking) return null;
 	const registration = latestRegistration(booking.registrations, lesson.id);
 	const state = classState(lesson, registration);
@@ -20,7 +19,7 @@ export function ClassAction({ lesson }: { lesson: ClassSummary }) {
 		if (state === "approved" && !window.confirm(t("booking.confirmCancel"))) return;
 		setBusy(true);
 		try {
-			setMessage(await (state === "open" ? booking.register(lesson) : booking.cancel(registration!)));
+			await (state === "open" ? booking.register(lesson) : booking.cancel(registration!));
 		} finally {
 			setBusy(false);
 		}
@@ -28,18 +27,17 @@ export function ClassAction({ lesson }: { lesson: ClassSummary }) {
 	return (
 		<div className="flex flex-wrap items-center gap-2">
 			{state === "external" ? (
-				<a className="font-bold text-accent-foreground underline" href={ticketLinkOf(lesson.customData?.[TICKET_LINK])} target="_blank" rel="noreferrer">{t("booking.external")}</a>
+				<a className="book-button book-button-line" href={ticketLinkOf(lesson.customData?.[TICKET_LINK])} target="_blank" rel="noreferrer">{t("booking.external")}</a>
 			) : state === "open" ? (
-				<Button disabled={busy} onClick={() => void act()}>{t(booking.signedIn ? "booking.register" : "booking.signIn")}</Button>
+				<Button className="book-button" disabled={busy} onClick={() => void act()}>{t(booking.signedIn ? "booking.register" : "booking.signIn")}</Button>
 			) : (
 				<>
-					<span className="border border-current px-2 py-1 text-sm font-bold">{t(`booking.${state}`)}</span>
+					<span className={`stamp ${state === "pending" ? "stamp-pending" : ""}`}>{t(`booking.${state}`)}</span>
 					{(state === "pending" || state === "approved") && registration?.canCancel && (
 						<button className="text-sm underline" disabled={busy} onClick={() => void act()}>{t(state === "pending" ? "booking.withdraw" : "booking.cancel")}</button>
 					)}
 				</>
 			)}
-			{message && <p role="status" className="w-full text-sm">{t(`booking.${message}`)}</p>}
 		</div>
 	);
 }

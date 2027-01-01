@@ -23,6 +23,8 @@ export function useBookingData(): BookingData {
 	const userId = session?.user.id;
 	const signedIn = !!session && !sessionErrorCode;
 	const [snapshot, setSnapshot] = useState<Snapshot>(EMPTY);
+	const [notice, setNotice] = useState<{ userId?: string; text: string } | null>(null);
+	const dismissMessage = useCallback(() => setNotice(null), []);
 	const [attempt, setAttempt] = useState(0);
 	const reload = useCallback(() => setAttempt((value) => value + 1), []);
 	useEffect(() => {
@@ -79,5 +81,15 @@ export function useBookingData(): BookingData {
 			reload();
 		}
 	}, [client, reload]);
-	return useMemo(() => ({ ...snapshot, registrations: signedIn && snapshot.owner === userId ? snapshot.registrations : [], signedIn, reload, register, cancel }), [snapshot, signedIn, userId, reload, register, cancel]);
+	const registerWithMessage = useCallback(async (lesson: ClassSummary) => {
+		const result = await register(lesson);
+		setNotice({ userId, text: result });
+		return result;
+	}, [register, userId]);
+	const cancelWithMessage = useCallback(async (registration: CustomerRegistration) => {
+		const result = await cancel(registration);
+		setNotice({ userId, text: result });
+		return result;
+	}, [cancel, userId]);
+	return useMemo(() => ({ ...snapshot, registrations: signedIn && snapshot.owner === userId ? snapshot.registrations : [], signedIn, message: notice?.userId === userId ? notice?.text ?? "" : "", dismissMessage, reload, register: registerWithMessage, cancel: cancelWithMessage }), [snapshot, signedIn, userId, notice, dismissMessage, reload, registerWithMessage, cancelWithMessage]);
 }

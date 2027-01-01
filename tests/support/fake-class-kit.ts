@@ -40,6 +40,7 @@ export function createFakeClassKit() {
 		bookingCalls: [] as string[],
 		registrations: [] as CustomerRegistration[],
 		bookingFailure: null as string | null,
+		bookingLoadFails: false,
 		calls: [] as string[],
 		/** The token in the address bar when the page opens from the emailed link. */
 		resetToken: null as string | null,
@@ -62,6 +63,7 @@ export function createFakeClassKit() {
 	const classes: Pick<ClassKitClient["classes"], "list" | "listMyRegistrations" | "register" | "cancelRegistration"> = {
 		async list(options) {
 			state.bookingCalls.push("classes.list");
+			if (state.bookingLoadFails) return { data: null, error: { code: "internal_error", message: "Unavailable" } };
 			const range = options?.range;
 			if (!range) throw new Error("Missing class range");
 			return { data: { classes: state.publicClasses.filter((lesson) => lesson.startsAt >= range.start && lesson.startsAt < range.end) }, error: null };
