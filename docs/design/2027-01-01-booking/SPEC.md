@@ -51,7 +51,7 @@ A dancer registers for a class from the site in one tap, and Eden decides, sees 
 ## Home page (#30)
 
 - **Hero ticket:** the dancer's next approved class, or the nearest open one. Nothing upcoming: the mockup's empty ticket with the WhatsApp group link. Until data arrives its space is reserved, so the page doesn't jump.
-- **Timetable section** (`#timetable`), first under Lessons: this week and the two after it, a day strip, and each day's classes with their action. Section numbers shift by one.
+- **Timetable section** (`#timetable`), first under Lessons: three weeks counted from today, so a Friday still shows the coming Sunday, a day strip, and each day's classes with their action. A week without classes says so about that week only. Section numbers shift by one.
 - **Lesson tickets** in the Vogue and Hip-Hop groups show real classes: one ticket per name and place in that style, with the nearest date's class times, each with its action.
 - While ClassKit loads, or if it fails, the group shows today's static cards. Once it has answered, a group without classes shows the empty line.
 - The links on today's cards stay: Hip-Hop Club for the Hip-Hop group, WhatsApp for Vogue. Videos, notices, the private lesson cards and everything else on the page are unchanged.
