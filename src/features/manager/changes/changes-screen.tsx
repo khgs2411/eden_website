@@ -1,26 +1,16 @@
 import { useProductContext, type ProductChangeRequest } from "@class-kit/react";
-import { useEffect, useReducer, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { spotContext } from "@/features/feedback/request-model";
 import { RequestSheet } from "@/features/feedback/request-sheet";
 import { buttonClass } from "../button";
 import { ConsoleDialog } from "../dialog";
-import { failureKey } from "../failure";
 import { Panes } from "../panes";
 import { Empty, Failed, Loading } from "../screen-state";
 import { Table } from "../table";
+import { useLoad } from "../use-load";
 import { RequestDetail } from "./request-detail";
 import { StatusTag } from "./status-tag";
-
-type ListState = { phase: "loading" | "loaded" | "failed"; requests: ProductChangeRequest[]; failure: string };
-type ListEvent = { type: "loading" } | { type: "loaded"; requests: ProductChangeRequest[] } | { type: "failed"; failure: string };
-
-function transition(state: ListState, event: ListEvent): ListState {
-	if (event.type === "loaded") return { ...state, phase: "loaded", requests: event.requests.toSorted((a, b) => b.created_at.localeCompare(a.created_at)) };
-	if (event.type === "failed") return { ...state, phase: "failed", failure: event.failure };
-	// A refresh of a loaded list keeps its rows and the open detail.
-	return state.phase === "loaded" ? state : { ...state, phase: "loading" };
-}
 
 type Form = { context: Record<string, unknown>; request?: ProductChangeRequest; open: boolean };
 
@@ -28,28 +18,12 @@ export function ChangesScreen({ theme }: { theme: string }) {
 	const { t, i18n } = useTranslation("manager");
 	const { client, session } = useProductContext();
 	const api = client!.management.changeRequests;
-	const [state, dispatch] = useReducer(transition, { phase: "loading", requests: [], failure: "" });
-	const [reload, setReload] = useState(0);
 	// An edit saves a new revision, so the thread is what stays selected.
 	const [threadId, setThreadId] = useState<string | null>(null);
 	const [form, setForm] = useState<Form | null>(null);
-	const refresh = () => setReload((value) => value + 1);
-	useEffect(() => {
-		let active = true;
-		dispatch({ type: "loading" });
-		api.list().then(
-			({ requests }) => {
-				if (active) dispatch({ type: "loaded", requests });
-			},
-			(error: unknown) => {
-				if (active) dispatch({ type: "failed", failure: failureKey(error, "errors.load") });
-			},
-		);
-		return () => {
-			active = false;
-		};
-	}, [api, reload]);
-	const selected = state.requests.find((request) => request.thread_id === threadId);
+	const load = useCallback(async () => (await api.list()).requests.toSorted((a, b) => b.created_at.localeCompare(a.created_at)), [api]);
+	const { data: requests, failure, refresh, retry } = useLoad(load);
+	const selected = requests?.find((request) => request.thread_id === threadId);
 
 	function openForm(request?: ProductChangeRequest) {
 		// A form closed while it was still sending comes back instead of a second one.
@@ -69,12 +43,12 @@ export function ChangesScreen({ theme }: { theme: string }) {
 								{t("changes.new")}
 							</button>
 						</div>
-						{state.phase === "loading" && <Loading />}
-						{state.phase === "failed" && <Failed message={t(state.failure)} onRetry={refresh} />}
-						{state.phase === "loaded" && !state.requests.length && <Empty title={t("changes.emptyTitle")}>{t("changes.emptyText")}</Empty>}
-						{state.phase === "loaded" && !!state.requests.length && (
+						{!requests && !failure && <Loading />}
+						{failure && <Failed message={t(failure)} onRetry={retry} />}
+						{requests && !requests.length && <Empty title={t("changes.emptyTitle")}>{t("changes.emptyText")}</Empty>}
+						{!!requests?.length && (
 							<Table
-								rows={state.requests}
+								rows={requests}
 								selected={selected?.id}
 								onSelect={(request) => setThreadId(request.thread_id)}
 								columns={[
