@@ -80,19 +80,68 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 			return changeCustomer(id, { status: "active" });
 		},
 	};
-	const registrations: Pick<Management["registrations"], "listHistory"> = {
+	function registrationRows(options: { classId?: string; customerId?: string; range?: { start: string; end: string } }, status?: string) {
+		return state.registrations.filter(row => (!status || row.registrationStatus === status) && (!options.customerId || row.customerId === options.customerId)
+			&& (!options.classId || row.classId === options.classId) && (!options.range || (row.createdAt >= options.range.start && row.createdAt < options.range.end)))
+			.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(0, 1000);
+	}
+	function refuse(message: string, code = "bad_request"): never { throw Object.assign(new Error(message), { code }); }
+	function approve(row: ManagementRegistrationSummary) {
+		const lesson = state.classes.find(item => item.id === row.classId)!;
+		if (registrationRows({ classId: row.classId }, "approved").length >= lesson.capacity) refuse("class_capacity_full");
+		if (lesson.lifecycle_status !== "created" || lesson.status !== "published") refuse("class_not_registerable");
+		if (row.registrationStatus !== "pending" && row.registrationStatus !== "rejected") refuse("registration_not_pending");
+		row.status = row.registrationStatus = "approved";
+		row.approvedAt = row.updatedAt = new Date().toISOString();
+		return { registration: row };
+	}
+	const registrations: Management["registrations"] = {
+		async listPending(options = {}) { return { registrations: registrationRows(options, "pending") }; },
+		async listRegistered(options = {}) { return { registrations: registrationRows(options, "approved") }; },
+		async approve(id) {
+			write("registrations.approve", id);
+			return approve(state.registrations.find(row => row.id === id)!);
+		},
+		async reject(id) {
+			write("registrations.reject", id);
+			const row = state.registrations.find(row => row.id === id)!;
+			if (row.registrationStatus !== "pending") refuse("registration_not_pending");
+			row.status = row.registrationStatus = "rejected";
+			row.updatedAt = new Date().toISOString();
+			return { registration: row };
+		},
+		async registerCustomer(input) {
+			write("registrations.registerCustomer", input);
+			const customer = getCustomer(input.customerId);
+			if (customer.status !== "active") refuse("customer_inactive", "customer_inactive");
+			if (registrationRows(input).some(row => row.registrationStatus === "approved" || row.registrationStatus === "pending")) refuse("already_registered", "conflict");
+			const row = registrationOf({ classId: input.classId, customerId: input.customerId, id: "registration-" + (state.registrations.length + 1), registrationOrigin: "manager",
+				customer: { id: customer.customerId, userId: customer.userId, status: customer.status, displayName: customer.displayName, contactEmail: customer.contactEmail, phoneNumber: customer.phoneNumber } });
+			const result = approve(row);
+			state.registrations.push(row);
+			return result;
+		},
+		async deregisterCustomer(input) {
+			write("registrations.deregisterCustomer", input);
+			const row = registrationRows(input, "approved")[0]!;
+			row.registrationStatus = "cancelled";
+			row.status = "rejected";
+			row.cancelledAt = row.updatedAt = new Date().toISOString();
+			return { registration: row };
+		},
 		async listHistory(options = {}) {
-			return { registrations: state.registrations.filter(row => (!options.customerId || row.customerId === options.customerId)
-				&& (!options.classId || row.classId === options.classId)
-				&& (!options.range || (row.createdAt >= options.range.start && row.createdAt < options.range.end)))
-				.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(0, 1000) };
+			return { registrations: registrationRows(options) };
 		},
 	};
-	const classes: Pick<Management["classes"], "list" | "create" | "update" | "publish" | "draft" | "cancel" | "delete"> = {
+	const classes: Pick<Management["classes"], "list" | "get" | "create" | "update" | "publish" | "draft" | "cancel" | "delete"> = {
+		async get(id) {
+			const lesson = state.classes.find(row => row.id === id)!;
+			return { class: { ...lesson, registeredUsersCount: registrationRows({ classId: id }, "approved").length } };
+		},
 		async list(options) {
 			const { start, end } = options!.range!;
 			return {
-				classes: state.classes.filter((lesson) => Date.parse(lesson.starts_at) >= Date.parse(start) && Date.parse(lesson.starts_at) < Date.parse(end)),
+				classes: state.classes.filter((lesson) => Date.parse(lesson.starts_at) >= Date.parse(start) && Date.parse(lesson.starts_at) < Date.parse(end)).map(lesson => ({ ...lesson, registeredUsersCount: registrationRows({ classId: lesson.id }, "approved").length })),
 			};
 		},
 		async create(input) {
@@ -121,6 +170,12 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		},
 		async cancel(classId, input) {
 			write("classes.cancel", { classId, ...input });
+			const now = new Date().toISOString();
+			for (const row of registrationRows({ classId }).filter(row => row.registrationStatus === "pending" || row.registrationStatus === "approved")) {
+				row.registrationStatus = "cancelled";
+				row.status = "rejected";
+				row.cancelledAt = row.updatedAt = now;
+			}
 			return change(classId, { lifecycle_status: "cancelled", temporal_status: "cancelled" });
 		},
 		async delete(classId) {
@@ -334,4 +389,11 @@ export function ruleOf(fields: Partial<Rule> & { id: string }) {
 		duration_minutes: 75,
 		...fields,
 	} as Rule;
+}
+
+export function registrationOf(overrides: Partial<ManagementRegistrationSummary> = {}): ManagementRegistrationSummary {
+	const now = new Date().toISOString();
+	return { id: "registration", classId: "class", customerId: "customer", userId: null, status: "pending", registrationStatus: "pending",
+		createdAt: now, updatedAt: now, membershipGrantId: null, stockConsumed: 0, approvedAt: null, cancelledAt: null, cancelledByUserId: null,
+		initiatedByUserId: null, approvedByUserId: null, registrationOrigin: "self", user: null, ...overrides };
 }

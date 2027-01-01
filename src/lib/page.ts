@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 
 const accountPages = ["auth", "forgot", "reset", "profile", "terms", "health"] as const;
 /** The console's screens; "manage" alone opens the first one. */
-const managerPages = ["manage", "manage/classes", "manage/templates", "manage/documents", "manage/settings", "manage/changes", "manage/customers"] as const;
+const managerPages = ["manage", "manage/classes", "manage/templates", "manage/documents", "manage/settings", "manage/changes", "manage/customers", "manage/requests"] as const;
 
 export type AccountPageName = (typeof accountPages)[number];
 export type ManagerPage = (typeof managerPages)[number];

@@ -12,6 +12,7 @@ import { useAction } from "../use-action";
 import { useToast } from "../use-toast";
 import { ClassForm } from "./class-form";
 import { isOpen, stateOf, type Lesson } from "./class-model";
+import { Roster } from "./roster";
 import { ClassTag } from "./class-tag";
 
 type Dialog = "edit" | "cancel" | "delete" | null;
@@ -105,6 +106,7 @@ export function ClassDetail({ lesson, onChanged, onDeleted }: { lesson: Lesson; 
 				)}
 			</div>
 			<FailureLine failure={failure} />
+			{capabilities.permissions.includes("registrations.manage") && <Roster lesson={lesson} onChanged={onChanged} />}
 			{dialog === "edit" && <ClassForm lesson={lesson} onSaved={onChanged} onClose={close} />}
 			{dialog === "cancel" && (
 				<FormDialog

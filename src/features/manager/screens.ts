@@ -1,6 +1,7 @@
 // The console's screens in menu order. A screen shows only to an account that holds its permission.
 import type { ComponentType } from "react";
 import type { ManagerPage } from "@/lib/page";
+import { RequestsScreen } from "./requests/requests-screen";
 import { CustomersScreen } from "./customers/customers-screen";
 import { ChangesScreen } from "./changes/changes-screen";
 import { ClassesScreen } from "./classes/classes-screen";
@@ -12,6 +13,7 @@ export type Screen = { page: ManagerPage; permission: string; label: string; Com
 
 export const SCREENS: Screen[] = [
 	{ page: "manage/classes", permission: "classes.update", label: "classes.title", Component: ClassesScreen },
+	{ page: "manage/requests", permission: "registrations.manage", label: "requests.title", Component: RequestsScreen },
 	{ page: "manage/customers", permission: "customers.read", label: "customers.title", Component: CustomersScreen },
 	{ page: "manage/templates", permission: "templates.manage", label: "templates.title", Component: TemplatesScreen },
 	{ page: "manage/documents", permission: "product_documents.manage", label: "documents.title", Component: DocumentsScreen },
