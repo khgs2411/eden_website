@@ -1,11 +1,57 @@
+import { pageHref } from '@/lib/page'
+
 export const navItems = [
   { key: 'home', href: '#home' },
   { key: 'lessons', href: '#lessons' },
+  { key: 'pricing', href: pageHref('pricing') },
   { key: 'privateLesson', href: '#private-lesson' },
 ] as const
 
 export const instagramUrl = 'https://www.instagram.com/edendafna?utm_source=qr&igsh=MW5scHlmMDB4ZmkyZw=='
 export const whatsappUrl = 'https://wa.me/972549847896'
+
+const ramatGanTicketUrl = 'https://ramat-gan.smarticket.co.il/%D7%A1%D7%93%D7%A0%D7%AA_Vogue_New_Way/?id=4726'
+
+// Prices are in shekels. The cards' validity awaits Eden's confirmation (#37).
+export const punchCards = [
+  { entries: 1, perEntry: 80, validMonths: null },
+  { entries: 8, perEntry: 60, validMonths: 2 },
+  { entries: 12, perEntry: 50, validMonths: 3 },
+] as const
+
+/** Everything sold one at a time. A price with no amount is agreed per booking. */
+export const singlePrices = [
+  {
+    id: 'vogueBeStreet',
+    location: 'ginzburg3BeStreet',
+    action: { kind: 'register' },
+    prices: [{ who: 'advance', amount: 80 }],
+  },
+  {
+    id: 'vogueRamatGan',
+    location: 'bialik25StudioNaim',
+    action: { kind: 'ticket', href: ramatGanTicketUrl },
+    prices: [
+      { who: 'residents', amount: 20 },
+      { who: 'visitors', amount: 40 },
+    ],
+  },
+  {
+    id: 'openHipHop',
+    location: 'shenkin17TelAviv',
+    action: { kind: 'register' },
+    prices: [
+      { who: 'clubMembers', amount: 75 },
+      { who: 'others', amount: 150 },
+    ],
+  },
+  {
+    id: 'privateClass',
+    location: null,
+    action: { kind: 'message' },
+    prices: [{ who: 'byFormat', amount: null }],
+  },
+] as const
 
 export const lessonGroups = [
   {
@@ -27,7 +73,7 @@ export const lessonGroups = [
         style: 'vogueDanceWorkshop',
         styleSubtitle: 'ramatGanResidentPrice',
         location: 'bialik25StudioNaim',
-        signupUrl: 'https://ramat-gan.smarticket.co.il/%D7%A1%D7%93%D7%A0%D7%AA_Vogue_New_Way/?id=4726',
+        signupUrl: ramatGanTicketUrl,
       },
     ],
     // Shown under the dated workshops for people who can't make these dates.

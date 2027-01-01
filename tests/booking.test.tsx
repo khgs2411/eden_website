@@ -1,6 +1,7 @@
 import { beforeAll, expect, spyOn, test } from "bun:test";
-import type { ClassSummary } from "@class-kit/react";
-import { fake, open, press, setupSite, text, host, settle } from "./support/app";
+import { act } from "react";
+import type { ClassSummary, ProductProfileMembershipGrant } from "@class-kit/react";
+import { fake, go, open, press, setupSite, text, host, settle } from "./support/app";
 import { fakeSession } from "./support/fake-class-kit";
 
 setupSite();
@@ -251,5 +252,116 @@ test("home lesson cards group by name and place and show sessions on the nearest
 		expect(cards.some((card) => card.textContent?.includes("Other dance"))).toBe(true);
 	} finally {
 		clock.mockRestore();
+	}
+});
+
+function studioCard(): ProductProfileMembershipGrant {
+	return {
+		id: "card", customer_id: "customer", user_id: "user", membership_type_id: "type",
+		type: { id: "type", name: "Studio card", mode: "limited_stock", renewal: "none", template_id: "studio", default_stock: 12, default_duration_days: 60, status: "active" },
+		mode: "limited_stock", valid_from: "2026-01-01", valid_until: "2099-01-01", total_stock: 12, remaining_stock: 5, status: "active", created_at: "2026-01-01", updated_at: "2026-01-01",
+	};
+}
+
+test("the profile and hero use the usable card and only show the hero count for covered counted classes", async () => {
+	signedIn();
+	const grant = studioCard();
+	fake.profileMemberships = [grant];
+	fake.publicClasses = [lesson()];
+	fake.classTemplates = { one: "studio" };
+	await open("#/profile");
+	expect(text()).toContain("No active card right now");
+	fake.activeGrant = grant;
+	await open("#/profile");
+	expect(text()).toContain("Studio card");
+	expect(host.querySelector('[role="img"][aria-label="7 of 12 used"]')).not.toBeNull();
+	await open("");
+	expect(text()).toContain("5 of 12 entries left");
+	fake.classTemplates = { one: "other" };
+	await open("");
+	expect(text()).not.toContain("5 of 12 entries left");
+	fake.activeGrant = { ...grant, total_stock: null, remaining_stock: null };
+	await open("#/profile");
+	expect(text()).toContain("Unlimited entries");
+	expect(host.querySelector('[role="img"][aria-label="7 of 12 used"]')).toBeNull();
+});
+
+test("a card displays enough spots for corrected entries on both screens", async () => {
+	signedIn();
+	fake.activeGrant = { ...studioCard(), remaining_stock: 13 };
+	fake.publicClasses = [lesson()];
+	fake.classTemplates = { one: "studio" };
+	await open("#/profile");
+	expect(host.querySelector('[role="img"][aria-label="0 of 13 used"]')?.children.length).toBe(13);
+	await go("#home");
+	expect(text()).toContain("13 of 13 entries left");
+	expect(host.querySelector('[role="img"][aria-label="0 of 13 used"]')?.children.length).toBe(13);
+});
+
+test("a failed card refresh leaves registrations visible and retry restores the card", async () => {
+	signedIn();
+	const entry = lesson();
+	fake.publicClasses = [entry];
+	fake.registrations = [registration(entry, "approved")];
+	fake.activeGrant = studioCard();
+	fake.classTemplates = { one: "studio" };
+	await open("#/profile");
+	expect(text()).toContain("Studio card");
+	fake.cardClassesFail = true;
+	await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+	expect(text()).toContain("Could not load your card.");
+	expect(ticket(entry.name).textContent).toContain("Registration approved");
+	fake.cardClassesFail = false;
+	await press("Try again");
+	expect(text()).toContain("Studio card");
+	expect(ticket(entry.name).textContent).toContain("Registration approved");
+});
+
+test("cancelling a registration keeps the previous card on both screens until its refreshed count arrives", async () => {
+	signedIn();
+	const entry = lesson();
+	fake.publicClasses = [entry];
+	fake.registrations = [registration(entry, "approved")];
+	fake.activeGrant = studioCard();
+	fake.classTemplates = { one: "studio" };
+	await open("#/profile");
+	const held = Promise.withResolvers<void>();
+	fake.cardClassesHeld = held.promise;
+	fake.activeGrant = { ...studioCard(), remaining_stock: 6 };
+	const confirm = window.confirm;
+	window.confirm = () => true;
+	try {
+		await press("Cancel registration");
+		expect(fake.registrations[0].status).toBe("cancelled");
+		expect(host.querySelector('[role="img"][aria-label="7 of 12 used"]')).not.toBeNull();
+		await go("#home");
+		expect(text()).toContain("5 of 12 entries left");
+		await act(async () => held.resolve());
+		expect(text()).toContain("6 of 12 entries left");
+		await go("#/profile");
+		expect(host.querySelector('[role="img"][aria-label="6 of 12 used"]')).not.toBeNull();
+	} finally {
+		held.resolve();
+		window.confirm = confirm;
+	}
+});
+
+test("a card from the previous account is hidden while the next account's card is loading", async () => {
+	signedIn();
+	fake.activeGrant = studioCard();
+	fake.publicClasses = [lesson()];
+	fake.classTemplates = { one: "studio" };
+	await open("");
+	expect(text()).toContain("5 of 12 entries left");
+	const held = Promise.withResolvers<void>();
+	fake.cardClassesHeld = held.promise;
+	fake.activeGrant = { ...studioCard(), remaining_stock: 2 };
+	try {
+		await act(async () => fake.setSession(fakeSession("another-dancer")));
+		expect(text()).not.toContain("5 of 12 entries left");
+		await act(async () => held.resolve());
+		expect(text()).toContain("2 of 12 entries left");
+	} finally {
+		await act(async () => held.resolve());
 	}
 });

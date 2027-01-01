@@ -1,13 +1,16 @@
 // The site's page addresses. Kept free of ClassKit imports: the public site reads it before any account code loads.
 import { useSyncExternalStore } from "react";
 
+/** Pages that need no account code, so they show before ClassKit loads. */
+const publicPages = ["pricing"] as const;
 const accountPages = ["lessons", "auth", "forgot", "reset", "profile", "terms", "health"] as const;
 /** The console's screens; "manage" alone opens the first one. */
-const managerPages = ["manage", "manage/classes", "manage/templates", "manage/documents", "manage/settings", "manage/changes", "manage/customers", "manage/requests", "manage/cards"] as const;
+const managerPages = ["manage", "manage/classes", "manage/templates", "manage/documents", "manage/settings", "manage/changes", "manage/customers", "manage/requests", "manage/cards", "manage/team"] as const;
 
 export type AccountPageName = (typeof accountPages)[number];
 export type ManagerPage = (typeof managerPages)[number];
-export type Page = AccountPageName | ManagerPage;
+export type PublicPage = (typeof publicPages)[number];
+export type Page = PublicPage | AccountPageName | ManagerPage;
 
 /** The console's address before it had pages, still bookmarked. */
 export const oldManageHash = "#manage";
@@ -20,11 +23,15 @@ export function pageHref(page: Page) {
 export function readPage(hash: string): Page | null {
 	if (hash.startsWith("#/manage/customers?customer=")) return "manage/customers";
 	if (hash === oldManageHash) return "manage";
-	return [...accountPages, ...managerPages].find((page) => hash === pageHref(page)) ?? null;
+	return [...publicPages, ...accountPages, ...managerPages].find((page) => hash === pageHref(page)) ?? null;
 }
 
 export function isManagerPage(page: Page | null): page is ManagerPage {
 	return managerPages.some((managerPage) => managerPage === page);
+}
+
+export function isPublicPage(page: Page | null): page is PublicPage {
+	return publicPages.some((publicPage) => publicPage === page);
 }
 
 export function usePage() {

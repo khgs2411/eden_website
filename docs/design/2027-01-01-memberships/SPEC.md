@@ -29,7 +29,7 @@ Eden sells class cards herself and keeps them on the site: what each dancer has 
 
 In the customer detail, as in the mockup:
 
-- **The card:** entries left, type, valid until, punched spots. A card without an end date or without counted entries says so and has no spots. An expired or used-up card is shown as such, not as missing.
+- **The card:** entries left, type, valid until, punched spots. A card without an end date says so. A card that does not count entries says so and has no spots. An expired or used-up card is shown as such, not as missing.
 - **Give or replace:** choose a type; "valid until" is filled from the type's days and can be changed. Replacing says what is left on the current card and that it is lost. The card is valid through the end of that day in Israel.
 - Always use `memberships.setForCustomer`. `grantToCustomer` is refused while any earlier card is on file, an expired one included.
 - **+ entry / − entry**, permission `memberships.adjust_stock`, for cards that count entries. − is off at zero.
