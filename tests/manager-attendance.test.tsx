@@ -28,8 +28,8 @@ test("attendance opens once with absent marks that can be corrected after finish
 			identityStatus: "unlinked",
 			customerOrigin: "manual",
 			status: "active",
-			displayName: "Dana",
-			contactEmail: null,
+			displayName: "",
+			contactEmail: "dana@example.com",
 			phoneNumber: null,
 			metadata: {},
 			createdAt: "2020-01-01",
@@ -43,6 +43,7 @@ test("attendance opens once with absent marks that can be corrected after finish
 	await act(async () => host.querySelector<HTMLButtonElement>("tbody button")!.click());
 	await press("Open attendance");
 	expect(fake.participants[0]?.attendance_status).toBe("absent");
+	expect(text()).toContain("dana@example.com");
 	expect(text()).not.toContain("Open attendance");
 	const tick = async () => act(async () => host.querySelector<HTMLInputElement>('tbody input[type="checkbox"]')!.click());
 	fake.refusals["attendance.updateParticipant"] = "bad_request";

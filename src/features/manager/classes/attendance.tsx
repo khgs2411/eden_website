@@ -1,3 +1,4 @@
+import { getCustomerName } from "../customers/customer-name";
 import { useProductContext, type ClassParticipant, type Customer } from "@class-kit/react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -93,7 +94,7 @@ export function Attendance({ lesson, onChanged }: { lesson: Lesson; onChanged: (
 			: [];
 		return participants.map((row) => ({
 			...row,
-			name: row.trial_name ?? customers.find((customer) => customer.customerId === row.customer_id)?.displayName ?? row.customer_id ?? row.id,
+			name: row.trial_name ?? (getCustomerName(customers.find((customer) => customer.customerId === row.customer_id)) || row.customer_id || row.id),
 		}));
 	}, [api, lesson.id, open, done, canReadCustomers]);
 	const { data, failure, refresh, retry } = useLoad(load);

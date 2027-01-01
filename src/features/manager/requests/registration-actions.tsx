@@ -1,3 +1,4 @@
+import { getCustomerName } from "../customers/customer-name";
 import { useProductContext, type ManagementRegistrationSummary } from "@class-kit/react";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
@@ -60,7 +61,7 @@ export function RegistrationActions({
 			{confirm && (
 				<FormDialog
 					title={t("requests.removeTitle")}
-					text={t("requests.removeText", { person: row.customer?.displayName ?? row.user?.displayName, className })}
+					text={t("requests.removeText", { person: getCustomerName(row.customer, row.user), className })}
 					submit="requests.remove"
 					tone="bad"
 					onClose={() => setConfirm(false)}
@@ -78,7 +79,7 @@ export function RegistrationActions({
 export function RegistrationName({ row }: { row: ManagementRegistrationSummary }) {
 	return (
 		<>
-			<strong>{row.customer?.displayName ?? row.user?.displayName}</strong>
+			<strong>{getCustomerName(row.customer, row.user)}</strong>
 			<div className="text-sm text-muted-foreground">
 				<bdi>{row.customer?.phoneNumber ?? row.customer?.contactEmail ?? row.user?.email}</bdi>
 			</div>

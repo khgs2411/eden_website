@@ -39,9 +39,9 @@ test("a class roster can add and remove customers directly", async () => {
 			identityStatus: "unlinked",
 			customerOrigin: "manual",
 			status: "active",
-			displayName: "Dana",
+			displayName: " ",
 			phoneNumber: null,
-			contactEmail: null,
+			contactEmail: "dana@example.com",
 			createdAt: "2026-01-01",
 			updatedAt: "2026-01-01",
 			metadata: {},
@@ -53,11 +53,11 @@ test("a class roster can add and remove customers directly", async () => {
 	await open("#/manage/classes");
 	await act(async () => host.querySelector<HTMLButtonElement>("tbody button")!.click());
 	await press("Add customer");
-	await press("Dana");
+	await press("dana@example.com");
 	expect(fake.registrations[0]?.registrationStatus).toBe("approved");
 	await press("Remove");
 	expect(fake.registrations[0]?.registrationStatus).toBe("approved");
-	expect(host.querySelector("dialog")?.textContent).toContain("Dana");
+	expect(host.querySelector("dialog")?.textContent).toContain("dana@example.com");
 	expect(host.querySelector("dialog")?.textContent).toContain("Salsa");
 	await press("Close");
 	expect(fake.registrations[0]?.registrationStatus).toBe("approved");

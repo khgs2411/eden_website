@@ -1,3 +1,4 @@
+import { getCustomerName } from "./customer-name";
 import { useProductContext, type Customer } from "@class-kit/react";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,7 +29,7 @@ export function CustomerDetail({ customer }: { customer: Customer }) {
 	const { data, failure, retry } = useLoad(load);
 	return (
 		<>
-			<h2 className="font-display text-2xl font-bold">{customer.displayName}</h2>
+			<h2 className="font-display text-2xl font-bold">{getCustomerName(customer)}</h2>
 			<p>
 				<bdi>{customer.phoneNumber}</bdi> <bdi>{customer.contactEmail}</bdi>
 			</p>

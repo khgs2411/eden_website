@@ -35,7 +35,7 @@ async function openCustomers() {
 }
 
 test("customers are listed newest first and searched by contact details, with a detail for the selected row", async () => {
-	fake.customers = [customerOf("a", "Alice", "2025-01-01"), customerOf("b", "Bob", "2025-01-02")];
+	fake.customers = [customerOf("a", "Alice", "2025-01-01"), customerOf("b", "", "2025-01-02")];
 	fake.registrations = [
 		registrationOf({
 			customerId: "a",
@@ -45,14 +45,14 @@ test("customers are listed newest first and searched by contact details, with a 
 		}),
 	];
 	await openCustomers();
-	expect(host.querySelector("tbody")?.textContent).toContain("Bob");
-	expect(host.querySelector("tbody button")?.textContent).toBe("Bob");
+	expect(host.querySelector("tbody")?.textContent).toContain("b@example.com");
+	expect(host.querySelector("tbody button")?.textContent).toBe("b@example.com");
 	const search = host.querySelector<HTMLInputElement>('input[type="search"]')!;
 	await act(async () => {
 		Object.getOwnPropertyDescriptor(dom.HTMLInputElement.prototype, "value")!.set!.call(search, "a@example.com");
 		search.dispatchEvent(new dom.Event("input", { bubbles: true }) as unknown as Event);
 	});
-	expect(host.querySelector("tbody")?.textContent).not.toContain("Bob");
+	expect(host.querySelector("tbody")?.textContent).not.toContain("b@example.com");
 	await press("Alice");
 	expect(text()).toContain("a@example.com");
 	expect(text()).toContain("No account");

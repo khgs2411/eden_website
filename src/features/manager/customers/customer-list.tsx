@@ -1,3 +1,4 @@
+import { getCustomerName } from "./customer-name";
 import { useProductContext, type Customer } from "@class-kit/react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -48,7 +49,7 @@ export function CustomerList({ selected, onSelect, activeOnly = false }: { selec
 					selected={selected}
 					onSelect={onSelect}
 					columns={[
-						{ key: "name", label: t("fields.name"), cell: (customer) => customer.displayName },
+						{ key: "name", label: t("fields.name"), cell: (customer) => getCustomerName(customer) },
 						{ key: "phone", label: t("customers.phone"), cell: (customer) => <bdi>{customer.phoneNumber}</bdi> },
 						{
 							key: "status",
