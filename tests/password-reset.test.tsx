@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from "bun:test";
 import { fake, heading, host, open, setupSite, submit, text, type } from "./support/app";
+import { fakeSession } from "./support/fake-class-kit";
 
 setupSite();
 
@@ -71,4 +72,13 @@ test("an expired or used link offers a new one", async () => {
 	expect(text()).toContain("expired or has already been used");
 	expect(text()).toContain("Ask for a new link");
 	expect(saveButton()).toBeNull();
+});
+
+test("a reset link stays open for someone whose session was ended", async () => {
+	fake.setSession(fakeSession());
+	fake.revoked = true;
+	fake.resetToken = "emailed-token";
+	await open("#/reset");
+	expect(window.location.hash).toBe("#/reset");
+	expect(saveButton()).not.toBeNull();
 });

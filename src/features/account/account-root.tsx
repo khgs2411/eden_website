@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { recordSignUpTerms } from "@/features/documents/pending-terms";
 import { FeedbackLayer, type FeedbackRootProps } from "@/features/feedback/feedback-root";
 import { classKit } from "@/lib/class-kit";
-import { openPage, type Page } from "@/lib/page";
+import { openPage, readPage, type Page } from "@/lib/page";
 import { AccountPage } from "./account-page";
 import { takeAccountSignIn } from "./oauth-return";
 
@@ -31,8 +31,8 @@ function AccountLayer({ page, onSession, ...feedback }: AccountRootProps) {
 	const signedIn = !!session && !sessionErrorCode;
 
 	useEffect(() => {
-		// ClassKit ended the session: ask for a new sign-in.
-		if (sessionErrorCode === "session_revoked") openPage("auth");
+		// ClassKit ended the session: ask for a new sign-in. A reset link is already the way back in.
+		if (sessionErrorCode === "session_revoked" && readPage(window.location.hash) !== "reset") openPage("auth");
 	}, [sessionErrorCode]);
 
 	useEffect(() => {
