@@ -1,3 +1,5 @@
+import { RegistrationCard } from "../cards/registration-card";
+import { useToast } from "../use-toast";
 import { useProductContext, type Customer } from "@class-kit/react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,6 +21,7 @@ export function Roster({ lesson, onChanged }: { lesson: Lesson; onChanged: () =>
 	const { t, i18n } = useTranslation("manager");
 	const { client, capabilities } = useProductContext();
 	const api = client!.management.registrations;
+	const toast = useToast();
 	const cancelled = lesson.lifecycle_status === "cancelled";
 	const editable = lesson.lifecycle_status === "created" && lesson.status === "published" && lesson.temporal_status === "upcoming";
 	const load = useCallback(async () => {
@@ -47,7 +50,8 @@ export function Roster({ lesson, onChanged }: { lesson: Lesson; onChanged: () =>
 	const pick = (customer: Customer) =>
 		action.run(async () => {
 			try {
-				await api.registerCustomer({ classId: lesson.id, customerId: customer.customerId });
+				const { registration } = await api.registerCustomer({ classId: lesson.id, customerId: customer.customerId });
+				toast(t(registration.stockConsumed > 0 ? "customerCard.taken" : "customerCard.noChange"));
 			} catch (error) {
 				if ((error as { code?: string } | null)?.code === "conflict") throw new Problem("requests.alreadyRegistered");
 				throw error;
@@ -67,7 +71,7 @@ export function Roster({ lesson, onChanged }: { lesson: Lesson; onChanged: () =>
 							<Table
 								rows={data.waiting}
 								columns={[
-									{ key: "name", label: t("fields.name"), cell: (row) => <RegistrationName row={row} /> },
+									{ key: "name", label: t("fields.name"), cell: (row) => <><RegistrationName row={row} />{capabilities.permissions.includes("memberships.read") && <RegistrationCard key={row.updatedAt} row={row} templateId={lesson.template_id} />}</> },
 									{ key: "actions", label: "", cell: (row) => editable && <RegistrationActions row={row} onChanged={changed} /> },
 								]}
 							/>
@@ -86,7 +90,7 @@ export function Roster({ lesson, onChanged }: { lesson: Lesson; onChanged: () =>
 						<Table
 							rows={data.registered}
 							columns={[
-								{ key: "name", label: t("fields.name"), cell: (row) => <RegistrationName row={row} /> },
+								{ key: "name", label: t("fields.name"), cell: (row) => <><RegistrationName row={row} />{capabilities.permissions.includes("memberships.read") && <RegistrationCard key={row.updatedAt} row={row} templateId={lesson.template_id} />}</> },
 								{
 									key: "actions",
 									label: "",

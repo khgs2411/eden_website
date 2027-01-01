@@ -1,5 +1,5 @@
 import { beforeAll, expect, test } from "bun:test";
-import { fake, open, press, setupSite, submit, type } from "./support/app";
+import { fake, open, press, setupSite, submit, text, type } from "./support/app";
 import { fakeSession } from "./support/fake-class-kit";
 
 setupSite();
@@ -18,4 +18,25 @@ test("the card type form derives its mode from the entries and validity", async 
 		await submit();
 		expect(fake.writes.at(-1)).toMatchObject(["memberships.createType", { mode }]);
 	}
+});
+
+test("expired and used-up cards remain visible and replacement uses setForCustomer", async () => {
+	fake.session = fakeSession();
+	fake.canEnter = true;
+	fake.permissions = ["memberships.read", "memberships.manage", "memberships.adjust_stock", "customers.read"];
+	fake.customers = [{
+		customerId: "dancer", userId: null, displayName: "Dancer", phoneNumber: null, contactEmail: null,
+		identityStatus: "unlinked", customerOrigin: "manual", status: "active", metadata: {}, createdAt: "2025-01-01", updatedAt: "2025-01-01",
+	}];
+	fake.membershipTypes = [{ id: "type", name: "Eight entries", mode: "limited_stock", renewal: "none", default_stock: 8, default_duration_days: 60, template_id: null, status: "active", created_at: "2025-01-01", updated_at: "2025-01-01" }];
+	fake.membershipGrants = [{ id: "old", customer_id: "dancer", user_id: null, membership_type_id: "type", mode: "limited_stock", valid_from: "2025-01-01", valid_until: "2025-02-01", total_stock: 8, remaining_stock: 3, status: "active", created_at: "2025-01-01", updated_at: "2025-01-01" }];
+	await open("#/manage/customers");
+	await press("Dancer");
+	expect(text()).toContain("Expired");
+	await press("Replace card");
+	await submit();
+	expect(fake.writes.at(-1)).toMatchObject(["memberships.setForCustomer", { customerId: "dancer", membershipTypeId: "type" }]);
+	await press("− Entry");
+	await submit();
+	expect(fake.writes.at(-1)).toEqual(["memberships.adjustStock", { membershipGrantId: "grant-2", stockDelta: -1 }]);
 });
