@@ -3,6 +3,23 @@ import i18n from "@/i18n";
 
 const copy = {
 	he: {
+		team: {
+			title: "ניהול האתר",
+			add: "הוספת מנהל/ת",
+			name: "שם",
+			email: "אימייל",
+			own: "אני",
+			actions: "פעולות",
+			remove: "הסרה",
+			saved: "נשמר",
+			roleMissing: "התפקיד אינו זמין.",
+			addText: "מנהל/ת יכול/ה לעשות כל מה שעדן יכולה, כולל הוספת מנהלים.",
+			confirm: "אישור",
+			search: "חיפוש לפי שם או אימייל",
+			choose: "יש לבחור חשבון",
+			empty: "לא נמצאו חשבונות",
+			removeText: "להסיר את {{person}} מניהול האתר? החשבון, ההרשמות והכרטיסייה יישארו.",
+		},
 		attendance: {
 			customerUnavailable: "הלקוח/ה כבר לא זמין/ה",
 			title: "נוכחות",
@@ -260,6 +277,23 @@ const copy = {
 		},
 	},
 	en: {
+		team: {
+			title: "Site management",
+			add: "Add manager",
+			name: "Name",
+			email: "Email",
+			own: "You",
+			actions: "Actions",
+			remove: "Remove",
+			saved: "Saved",
+			roleMissing: "The role is unavailable.",
+			addText: "A manager can do everything Eden can, including adding managers.",
+			confirm: "Confirm",
+			search: "Search by name or email",
+			choose: "Choose an account",
+			empty: "No accounts found",
+			removeText: "Remove {{person}} from site management? Their account, registrations and card will remain.",
+		},
 		attendance: {
 			customerUnavailable: "Customer no longer available",
 			title: "Attendance",
@@ -521,6 +555,23 @@ const copy = {
 		},
 	},
 	ru: {
+		team: {
+			title: "Управление сайтом",
+			add: "Добавить менеджера",
+			name: "Имя",
+			email: "Эл. почта",
+			own: "Вы",
+			actions: "Действия",
+			remove: "Удалить",
+			saved: "Сохранено",
+			roleMissing: "Роль недоступна.",
+			addText: "Менеджер может делать всё, что и Эден, включая добавление менеджеров.",
+			confirm: "Подтвердить",
+			search: "Поиск по имени или почте",
+			choose: "Выберите аккаунт",
+			empty: "Аккаунты не найдены",
+			removeText: "Удалить {{person}} из менеджеров? Аккаунт, записи и абонемент сохранятся.",
+		},
 		attendance: {
 			customerUnavailable: "Клиент больше недоступен",
 			title: "Посещаемость",

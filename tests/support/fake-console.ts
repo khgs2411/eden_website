@@ -19,6 +19,7 @@ export const consoleDefaults = {
 	drafts: {} as Record<string, { revision: number; title: string; content_markdown: string; effective_at: null }>,
 	published: {} as Record<string, string>,
 	users: [] as { user_id: string; email: string; display_name: string | null; role: string; scope: string }[],
+	teamRoles: ["manager", "user"].map((key) => ({ id: "role-" + key, key, name: key, level: 0, is_builtin: true, is_protected: true, permissions: [] as string[] })),
 	/** Every write asked for, in order, refused ones too. */
 	writes: [] as [call: string, input: unknown][],
 	/** The code a call fails with, by its name. */
@@ -486,10 +487,23 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 			return { registration_cancellation_cutoff_hours: cutoff };
 		},
 	};
-	const users: Pick<Management["users"], "list"> = {
-		async list() {
-			return { users: state.users } as unknown as Awaited<ReturnType<Management["users"]["list"]>>;
+	const teamRoles: Pick<Management["users"]["roles"], "listAssignable" | "assign"> = {
+		async listAssignable() {
+			return { roles: state.teamRoles };
 		},
+		async assign(input) {
+			write("users.roles.assign", input);
+			const role = state.teamRoles.find((role) => role.id === input.roleId)!;
+			const user = state.users.find((user) => user.user_id === input.userId)!;
+			user.role = role.key;
+			return { assignment: { user_id: user.user_id, role_id: role.id, role_key: role.key, status: "active" } };
+		},
+	};
+	const users = {
+		async list() {
+			return { users: state.users.map((user) => ({ status: "active", ...user })) } as unknown as Awaited<ReturnType<Management["users"]["list"]>>;
+		},
+		roles: teamRoles,
 	};
 
 	return { classes, templates, schedules, productDocuments, product, users, customers, registrations, attendance };
