@@ -3,10 +3,12 @@ import type { ComponentType } from "react";
 import type { ManagerPage } from "@/lib/page";
 import { ChangesScreen } from "./changes/changes-screen";
 import { ClassesScreen } from "./classes/classes-screen";
+import { TemplatesScreen } from "./templates/templates-screen";
 
 export type Screen = { page: ManagerPage; permission: string; label: string; Component: ComponentType<{ theme: string }> };
 
 export const SCREENS: Screen[] = [
 	{ page: "manage/classes", permission: "classes.update", label: "classes.title", Component: ClassesScreen },
+	{ page: "manage/templates", permission: "templates.manage", label: "templates.title", Component: TemplatesScreen },
 	{ page: "manage/changes", permission: "product_change_requests.manage", label: "changes.nav", Component: ChangesScreen },
 ];

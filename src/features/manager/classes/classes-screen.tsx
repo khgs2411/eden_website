@@ -2,6 +2,7 @@ import { useProductContext } from "@class-kit/react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { addDays, israelToday, toIsrael } from "@/lib/israel-time";
+import { pageHref } from "@/lib/page";
 import { cn } from "@/lib/utils";
 import { buttonClass } from "../button";
 import { dayMonth, weekday } from "../dates";
@@ -87,7 +88,16 @@ export function ClassesScreen() {
 						</div>
 						{!data && !failure && <Loading />}
 						{failure && <Failed message={t(failure)} onRetry={retry} />}
-						{data && !rows.length && <Empty title={t(past ? "classes.noPast" : "classes.emptyTitle")}>{!past && t("classes.emptyText")}</Empty>}
+						{data && !rows.length && (
+							<Empty title={t(past ? "classes.noPast" : "classes.emptyTitle")}>
+								{!past && t("classes.emptyText")}
+								{!past && readsTemplates && !data.templates.length && (
+									<a className={cn(buttonClass("go"), "mx-auto mt-4 flex w-fit items-center")} href={pageHref("manage/templates")}>
+										{t("classes.firstTemplate")}
+									</a>
+								)}
+							</Empty>
+						)}
 						{!!rows.length && (
 							<Table
 								rows={rows}
