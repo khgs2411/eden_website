@@ -4,7 +4,7 @@ import { recordSignUpTerms } from "@/features/documents/pending-terms";
 import { FeedbackLayer, type FeedbackRootProps } from "@/features/feedback/feedback-root";
 import { classKit } from "@/lib/class-kit";
 import { ManagerGate } from "@/features/manager/manager-gate";
-import { isManagerPage, openPage, readPage, type Page } from "@/lib/page";
+import { isManagerPage, isPublicPage, openPage, readPage, type Page } from "@/lib/page";
 import { useBookingData } from "@/features/booking/use-booking-data";
 import { BookingContext, type BookingData } from "@/features/booking/booking-context";
 import { AccountPage } from "./account-page";
@@ -65,7 +65,7 @@ function AccountLayer({ page, onSession, onBooking, onThemeToggle, ...feedback }
 			{isManagerPage(page) ? (
 				<ManagerGate page={page} theme={feedback.theme} onThemeToggle={onThemeToggle} />
 			) : (
-				page && <AccountPage key={page} page={page} />
+				page && !isPublicPage(page) && <AccountPage key={page} page={page} />
 			)}
 		</BookingContext.Provider>
 	);

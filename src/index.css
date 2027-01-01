@@ -370,3 +370,77 @@ body::after {
 :is(.admit-button, .admit-link, .book-button, .week-turn, .day):focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
 .quiet-link { display: flex; min-height: 2.75rem; align-items: center; color: var(--muted-foreground); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .quiet-link:hover { color: var(--foreground); }
+
+/* Pricing: a sheet of punch cards, and a quiet table for everything sold one at a time. */
+@layer components {
+  .punch-sheet {
+    --sheet: oklch(0.76 0.06 48);
+    --sheet-ink: oklch(0.16 0 0);
+    --ink: var(--sheet-ink);
+    --rule: color-mix(in oklab, var(--sheet-ink) 40%, transparent);
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--sheet);
+    color: var(--sheet-ink);
+  }
+  .dark .punch-sheet { --sheet: oklch(0.72 0.17 305); }
+  .punch-sheet table { width: 100%; border-collapse: collapse; }
+  .punch-sheet thead th { padding: 12px 0 8px; font-size: 0.875rem; text-align: center; }
+  .punch-sheet thead th:first-child { padding-inline-start: 18px; text-align: start; }
+  .punch-sheet tbody :is(th, td) { position: relative; border-top: 2px dashed var(--rule); padding-block: 16px; font-weight: 700; text-align: center; }
+  .punch-sheet tbody th { padding-inline: 18px 8px; text-align: start; }
+  /* The notches where each row tears off. */
+  .punch-sheet tbody th::before,
+  .punch-sheet .punch-tear::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--background);
+  }
+  .punch-sheet tbody th::before { inset-inline-start: -9px; }
+  .punch-sheet .punch-tear::after { inset-inline-end: -9px; }
+  .punch-sheet td { width: 4.4rem; white-space: nowrap; }
+  .punch-sheet thead th:last-child,
+  .punch-sheet .punch-tear { width: 6.3rem; border-inline-start: 2px dashed var(--rule); }
+  .punch-sheet .punch-tear { font-family: Oswald, sans-serif; font-size: 2.5rem; line-height: 1; }
+  .punch-sheet .punch-tear small { font-size: 0.5em; }
+  .punch-name { display: block; font-family: Oswald, Assistant, sans-serif; font-size: 1.45rem; line-height: 1.15; }
+  .punch-note { display: block; font-size: 0.875rem; font-weight: 600; }
+  .punch-act {
+    display: flex;
+    width: max-content;
+    max-width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    border-radius: 4px;
+    padding-inline: 14px;
+    background: var(--sheet-ink);
+    color: var(--sheet);
+    font-family: Assistant, sans-serif;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .punch-tear .punch-act { margin-inline: auto; }
+  .punch-foot { background: oklch(0.16 0 0); color: oklch(0.97 0 0); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 6px 6px; padding: 14px 18px; font-weight: 600; }
+
+  .punch-sheet.punch-plain { --sheet: var(--card); --sheet-ink: var(--foreground); --ink: var(--sheet-ink); box-shadow: inset 0 0 0 1px var(--border); }
+  .punch-plain table { table-layout: fixed; }
+  .punch-plain thead th:first-child { width: 46%; }
+  .punch-plain thead th:last-child { width: 28%; }
+  .punch-plain td { width: 25%; padding-inline: 4px; font-size: 0.95rem; white-space: normal; }
+  .punch-plain .punch-tear { font-size: clamp(1.55rem, 7vw, 2.2rem); white-space: nowrap; }
+  .punch-plain tbody tr:not(:first-child) .punch-tear::after { content: none; }
+  .punch-plain .punch-name { font-size: 1.15rem; }
+  .punch-plain .punch-note { margin-top: 3px; color: var(--muted-foreground); }
+  .punch-plain .punch-act { border: 1.5px solid var(--accent-foreground); background: none; color: var(--sheet-ink); padding-inline: 10px; }
+
+  @media (max-width: 359px) {
+    .punch-sheet:not(.punch-plain) .punch-tear { font-size: 2.1rem; }
+  }
+}
