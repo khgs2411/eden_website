@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { SCREENS } from "./screens";
 import { ToastProvider } from "./toast";
 
-const item = "flex min-h-[42px] shrink-0 items-center rounded px-2.5 font-semibold whitespace-nowrap hover:bg-muted";
+const item = "flex min-h-[42px] shrink-0 items-center rounded px-2.5 font-semibold whitespace-nowrap hover:bg-muted min-[1000px]:py-1.5 min-[1000px]:whitespace-normal";
 
 export function Console({ page, theme, onThemeToggle }: { page: ManagerPage; theme: string; onThemeToggle: () => void }) {
 	const { t } = useTranslation("manager");
