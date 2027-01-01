@@ -32,7 +32,7 @@ function Signed({ signed, onSigned }: { signed: Acceptance; onSigned: () => void
 
 	return (
 		<>
-			<span className="justify-self-start -rotate-3 rounded border-2 border-emerald-500 px-3 py-1 font-display text-sm font-bold uppercase tracking-[0.2em] text-emerald-500">{t("health.stamp")}</span>
+			<span className="justify-self-start -rotate-3 rounded border-2 border-emerald-500! px-3 py-1 font-display text-sm font-bold uppercase tracking-[0.2em] text-emerald-500">{t("health.stamp")}</span>
 			<p className="text-sm leading-6 text-muted-foreground">{t(outdated ? "health.outdated" : "health.current", { version: signed.documentVersion })}</p>
 			{outdated && <AcceptDocument type="health_declaration" context="profile" action={t("health.sign")} onAccepted={onSigned} />}
 		</>

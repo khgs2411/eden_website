@@ -115,7 +115,7 @@ export function AuthPage() {
 									aria-pressed={tab === name}
 									className={cn(
 										"-mb-px border-b-2 border-transparent py-3 font-display text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground",
-										tab === name && "border-accent-foreground text-foreground",
+										tab === name && "border-accent-foreground! text-foreground",
 									)}
 									onClick={() => choose(name)}>
 									{t(name === "signin" ? "account.signInTitle" : "auth.signUpTab")}
