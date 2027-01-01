@@ -1,28 +1,10 @@
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { Window } from "happy-dom";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import type { ProductChangeRequest } from "@class-kit/react";
 import type { RequestsApi } from "../src/features/feedback/use-uploads";
+import { dom } from "./support/dom";
 
-const dom = new Window({ url: "http://localhost:5175" });
-Object.assign(globalThis, {
-	window: dom,
-	document: dom.document,
-	HTMLElement: dom.HTMLElement,
-	Element: dom.Element,
-	MouseEvent: dom.MouseEvent,
-	KeyboardEvent: dom.KeyboardEvent,
-	localStorage: dom.localStorage,
-	IS_REACT_ACT_ENVIRONMENT: true,
-});
-// DOM emulation does not implement modal top-layer behavior; browser QA remains required.
-dom.HTMLDialogElement.prototype.showModal = function () {
-	this.open = true;
-};
-dom.HTMLDialogElement.prototype.close = function () {
-	this.open = false;
-};
 dom.HTMLElement.prototype.scrollIntoView = function () {};
 const { createRoot } = await import("react-dom/client");
 const { RequestSheet } = await import("../src/features/feedback/request-sheet");
