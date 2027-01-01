@@ -64,8 +64,8 @@ export function TemplatesScreen() {
 						{failure && <Failed message={t(failure)} onRetry={retry} />}
 						{data && !data.templates.length && (
 							<Empty title={t("templates.emptyTitle")}>
-								<p className="mt-2 text-muted-foreground">{t("templates.emptyText")}</p>
-								<button type="button" className={`${buttonClass("go")} mt-4`} onClick={() => setCreating(true)}>
+								{t("templates.emptyText")}
+								<button type="button" className={`${buttonClass("go")} mx-auto mt-4 block`} onClick={() => setCreating(true)}>
 									{t("templates.first")}
 								</button>
 							</Empty>

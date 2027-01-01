@@ -43,7 +43,7 @@ export function ClassesScreen() {
 	const thisWeek = weekStart(israelToday());
 	const week = (lesson: Lesson) => {
 		const start = weekStart(dateOf(lesson));
-		return start === thisWeek ? t("classes.thisWeek") : `${dayMonth(start, language)} - ${dayMonth(addDays(start, 6), language)}`;
+		return start === thisWeek ? t("classes.thisWeek") : `\u2066${dayMonth(start, language)} - ${dayMonth(addDays(start, 6), language)}\u2069`;
 	};
 	const tab = (value: boolean, label: string) => (
 		<button
