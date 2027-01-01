@@ -8,6 +8,7 @@ This is a Vite + React + TypeScript marketing site. Application code lives in `s
 - `src/components/sections/` contains page sections and alternate views, including hero, lessons, about, and private lessons.
 - `src/components/ui/` contains small reusable UI primitives.
 - `src/features/account/` contains sign-in, password reset and the personal area; `src/features/documents/` contains the terms and health declaration.
+- `src/features/manager/` contains the manager console (`#/manage`), loaded only for an account ClassKit lets in. Its copy is in its own `copy.ts`, outside the public bundle.
 - `src/lib/page.ts` owns the page addresses (`#/profile`). Other hashes are sections of the home page.
 - `src/data/site.ts` stores lesson schedule data.
 - `src/i18n.ts` stores Hebrew, English, and Russian copy.
@@ -28,13 +29,13 @@ Use TypeScript React components with clear PascalCase component names, e.g. `Her
 
 Formatting follows `.prettierrc`: tabs, double quotes, semicolons, trailing commas, and `printWidth: 160`. Tailwind classes are used directly in JSX; prefer existing color tokens such as `bg-background`, `text-foreground`, and `text-accent-foreground` before adding custom colors.
 
-Keep copy in `src/i18n.ts`, not inline in components, unless it is a non-translated brand/style term like `New Way`.
+Keep copy in `src/i18n.ts` (the console's in `src/features/manager/copy.ts`), not inline in components, unless it is a non-translated brand/style term like `New Way`.
 
 For visual decisions, follow `docs/design-guide.md`.
 
 ## Testing Guidelines
 
-Install dependencies with `bun install --frozen-lockfile` (SSH access to the private ClassKit SDK is required). `npm test` runs isolated Bun/happy-dom tests of accounts, documents and feedback with a fake ClassKit. For changes, run `npm run lint` and, when appropriate, `npm run build`. UI changes should be checked manually in Hebrew, English, and Russian, and in light/dark themes; DOM tests do not verify browser layout or native dialog focus.
+Install dependencies with `bun install --frozen-lockfile` (SSH access to the private ClassKit SDK is required). `npm test` runs isolated Bun/happy-dom tests of accounts, documents, feedback and the manager console with a fake ClassKit. For changes, run `npm run lint` and, when appropriate, `npm run build`. UI changes should be checked manually in Hebrew, English, and Russian, and in light/dark themes; DOM tests do not verify browser layout or native dialog focus.
 
 ## Branching and deployment
 

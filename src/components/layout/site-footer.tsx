@@ -31,7 +31,7 @@ function StudioMark({ className }: { className?: string }) {
 }
 
 const socialLinkClassName =
-  'inline-flex size-11 items-center justify-center rounded-full border border-accent-foreground/45 text-accent-foreground transition hover:border-accent-foreground hover:bg-accent-foreground hover:text-background'
+  'inline-flex size-11 items-center justify-center rounded-full border transition hover:bg-accent-foreground'
 
 // Sign-off: the name in outline, poster-size, then the social links.
 export function SiteFooter() {
@@ -39,7 +39,7 @@ export function SiteFooter() {
 
   return (
     <>
-    <footer data-feedback-section="footer" data-feedback-label={t('feedback.footer')} className="overflow-hidden border-t border-border/75 px-5 pb-8 pt-12">
+    <footer data-feedback-section="footer" data-feedback-label={t('feedback.footer')} className="overflow-hidden border-t px-5 pb-8 pt-12">
       <p aria-hidden="true" className="text-outline font-display text-[4.25rem] font-bold uppercase leading-[0.85] tracking-[-0.02em]">
         {t('hero.noLimits')}
         <br />
@@ -71,7 +71,7 @@ export function SiteFooter() {
         href="https://class-kit-studio.topsyde.quest/"
         target="_blank"
         rel="noopener"
-        className="group inline-flex min-h-6 items-center gap-[0.45em] whitespace-nowrap hover:underline hover:underline-offset-[0.25em] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-current"
+        className="group inline-flex min-h-6 items-center gap-[0.45em] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-current"
       >
         <StudioMark className="size-[1.05em] flex-none transition-transform duration-500 group-hover:[transform:rotateX(180deg)] group-focus-visible:[transform:rotateX(180deg)] motion-reduce:transition-none motion-reduce:group-hover:transform-none" />
         <span>

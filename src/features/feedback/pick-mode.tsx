@@ -1,20 +1,9 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import type { SpotContext } from "./request-model";
+import { spotContext, type SpotContext } from "./request-model";
 
 export function PickMode({ onPick, onCancel, theme }: { onPick: (context: SpotContext) => void; onCancel: () => void; theme: string }) {
 	const { t, i18n } = useTranslation();
-	function contextFor(element: HTMLElement | null): SpotContext {
-		return {
-			section: element?.dataset.feedbackSection ?? null,
-			label: element?.dataset.feedbackLabel ?? null,
-			...(element?.dataset.feedbackLesson ? { lessonId: element.dataset.feedbackLesson } : {}),
-			url: window.location.href,
-			language: i18n.resolvedLanguage ?? "he",
-			theme,
-			viewport: { width: window.innerWidth, height: window.innerHeight },
-		};
-	}
 	useEffect(() => {
 		const regions = Array.from(document.querySelectorAll<HTMLElement>("[data-feedback-section]"));
 		const previous = regions.map((element) => ({ element, tabIndex: element.getAttribute("tabindex") }));
@@ -31,15 +20,7 @@ export function PickMode({ onPick, onCancel, theme }: { onPick: (context: SpotCo
 			if (!element) return;
 			event.preventDefault();
 			event.stopPropagation();
-			onPick({
-				section: element.dataset.feedbackSection!,
-				label: element.dataset.feedbackLabel!,
-				...(element.dataset.feedbackLesson ? { lessonId: element.dataset.feedbackLesson } : {}),
-				url: window.location.href,
-				language: i18n.resolvedLanguage ?? "he",
-				theme,
-				viewport: { width: window.innerWidth, height: window.innerHeight },
-			});
+			onPick(spotContext(element, i18n.resolvedLanguage ?? "he", theme));
 		}
 		document.addEventListener("click", pick, true);
 		document.addEventListener("keydown", pick, true);
@@ -59,7 +40,7 @@ export function PickMode({ onPick, onCancel, theme }: { onPick: (context: SpotCo
 				{t("feedback.pickHint")}
 			</p>
 			<div className="flex gap-2">
-				<button type="button" className="feedback-action flex-1" onClick={() => onPick(contextFor(null))}>
+				<button type="button" className="feedback-action flex-1" onClick={() => onPick(spotContext(null, i18n.resolvedLanguage ?? "he", theme))}>
 					{t("feedback.noSpot")}
 				</button>
 				<button type="button" className="feedback-action shrink-0 whitespace-nowrap" onClick={onCancel}>

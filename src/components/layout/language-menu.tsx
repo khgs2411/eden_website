@@ -26,7 +26,7 @@ export function LanguageMenu({ onLanguageChange }: LanguageMenuProps) {
         type="button"
         variant="ghost"
         size="icon"
-        className="size-8 opacity-70 hover:opacity-100"
+        className="size-8 text-base font-normal opacity-70 hover:opacity-100"
         aria-label={t('language.label')}
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
@@ -39,7 +39,7 @@ export function LanguageMenu({ onLanguageChange }: LanguageMenuProps) {
             <button
               key={language.code}
               type="button"
-              className="flex w-full items-center justify-between rounded-sm px-3 py-2 text-sm text-card-foreground hover:bg-accent hover:text-accent-foreground"
+              className="flex w-full items-center justify-between rounded-sm px-3 py-2 text-card-foreground hover:bg-accent hover:text-accent-foreground"
               onClick={() => handleLanguageChange(language.code)}
             >
               <span>{language.label}</span>

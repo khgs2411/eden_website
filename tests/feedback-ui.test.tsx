@@ -8,7 +8,6 @@ import { dom } from "./support/dom";
 dom.HTMLElement.prototype.scrollIntoView = function () {};
 const { createRoot } = await import("react-dom/client");
 const { RequestSheet } = await import("../src/features/feedback/request-sheet");
-const { MyRequests } = await import("../src/features/feedback/my-requests");
 const { PickMode } = await import("../src/features/feedback/pick-mode");
 const { default: i18n } = await import("../src/i18n");
 let root: Root;
@@ -135,30 +134,6 @@ describe("request form integration with an isolated API", () => {
 	});
 });
 
-test("list retries load errors and requires confirmation before deletion", async () => {
-	let lists = 0;
-	let deletes = 0;
-	const api = {
-		list: async () => {
-			if (++lists === 1) throw new Error("offline");
-			return { requests: deletes ? [] : [request] };
-		},
-		delete: async (id: string) => {
-			expect(id).toBe(request.id);
-			deletes++;
-		},
-	} as unknown as RequestsApi;
-	await render(<MyRequests api={api} revision={0} onClose={() => {}} onNew={() => {}} onEdit={() => {}} />);
-	expect(host.textContent).toContain("Could not load");
-	await click("Retry");
-	expect(host.textContent).toContain("Received");
-	await click("Delete");
-	expect(deletes).toBe(0);
-	const buttons = Array.from(host.querySelectorAll("button")).filter((button) => button.textContent === "Delete");
-	await act(async () => buttons.at(-1)!.click());
-	expect(deletes).toBe(1);
-	expect(host.textContent).toContain("No requests yet");
-});
 
 test("picking a nested lesson prevents navigation and preserves its id", async () => {
 	const region = document.createElement("section");
@@ -199,7 +174,7 @@ test("closing a pending save and reopening preserves the single submission", asy
 		},
 	} as unknown as RequestsApi;
 	const client = { management: { changeRequests: api } } as unknown as import("@class-kit/react").ClassKitClient;
-	await render(<FeedbackManager client={client} userId="test-user" theme="dark" menuOpen={false} requestsOpen={false} onCloseRequests={() => {}} />);
+	await render(<FeedbackManager client={client} userId="test-user" theme="dark" menuOpen={false} />);
 	await click("Request a change");
 	await click("Not about a specific spot");
 	await submit();
@@ -220,8 +195,7 @@ test("public and manager surfaces obey session and permission checks", async () 
 		return { AppForTest, ContextForTest };
 	})();
 	Object.assign(globalThis, { MutationObserver: dom.MutationObserver });
-	const noop = () => {};
-	const layerProps = { theme: "dark", menuOpen: false, requestsOpen: false, manageOpen: false, onOpenRequests: noop, onCloseRequests: noop, onCloseManage: noop, onManagerActions: noop };
+	const layerProps = { theme: "dark", menuOpen: false };
 	const base = {
 		client: { management: { changeRequests: {} } },
 		loading: false,

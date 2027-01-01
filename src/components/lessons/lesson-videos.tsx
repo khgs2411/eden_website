@@ -48,7 +48,7 @@ export function LessonVideos({ id, label, videos }: LessonVideosProps) {
 						return (
 							<video
 								key={video.src}
-								className={`${landscape ? "w-[88%]" : "w-[62%]"} shrink-0 snap-center rounded-xl border border-border/80 bg-card/80 object-cover`}
+								className={`${landscape ? "w-[88%]" : "w-[62%]"} shrink-0 snap-center rounded-xl border bg-card/80 object-cover`}
 								style={{ aspectRatio: `${video.width} / ${video.height}` }}
 								src={`${assetBase}${video.src}`}
 								poster={`${assetBase}${video.poster}`}

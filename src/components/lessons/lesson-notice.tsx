@@ -16,7 +16,7 @@ export function LessonNotice({ copy, href }: LessonNoticeProps) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="group mt-3.5 flex items-start gap-3 rounded-xl border border-dashed border-accent-foreground/45 px-4 py-3.5 text-start transition hover:border-accent-foreground hover:bg-accent-foreground/5"
+      className="group mt-3.5 flex items-start gap-3 rounded-xl border border-dashed px-4 py-3.5 text-start transition hover:bg-accent-foreground/5"
     >
       <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-foreground/15 text-accent-foreground" aria-hidden="true">
         <MessageCircle className="size-4" strokeWidth={2.2} />
