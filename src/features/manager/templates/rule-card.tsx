@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { buttonClass } from "../button";
 import { everyClass } from "../classes/class-model";
 import { dayMonth, dayName, fullDate } from "../dates";
+import { Problem } from "../failure";
 import { FailureLine } from "../failure-line";
 import { TextField } from "../fields";
 import { FormDialog } from "../form-dialog";
@@ -15,8 +16,7 @@ import { Tag } from "../tag";
 import { useAction } from "../use-action";
 import { useLoad } from "../use-load";
 import { useToast } from "../use-toast";
-import { MOST_AT_ONCE } from "./rule-form";
-import { startOf, type Rule } from "./template-model";
+import { MAX_GENERATION_COUNT, startOf, type Rule } from "./template-model";
 
 // Eight weeks ahead, and the first dates of them.
 const LOOK_AHEAD_DAYS = 55;
@@ -25,7 +25,8 @@ const DEFAULT_MORE = 4;
 
 export function RuleCard({ rule, onChanged }: { rule: Rule; onChanged: () => Promise<unknown> }) {
 	const { t, i18n } = useTranslation("manager");
-	const api = useProductContext().client!.management;
+	const { client, capabilities } = useProductContext();
+	const api = client!.management;
 	const toast = useToast();
 	const { busy, failure, run } = useAction();
 	const [dialog, setDialog] = useState<"generate" | "delete" | null>(null);
@@ -41,6 +42,7 @@ export function RuleCard({ rule, onChanged }: { rule: Rule; onChanged: () => Pro
 	const { data, failure: unread, refresh, retry } = useLoad(load);
 
 	const language = i18n.resolvedLanguage!;
+	const canDelete = capabilities.permissions.includes("schedules.delete");
 	const paused = rule.status === "paused";
 	const days = rule.weekdays.map((day) => dayName(day, language, "long")).join(", ");
 	const close = () => setDialog(null);
@@ -54,10 +56,28 @@ export function RuleCard({ rule, onChanged }: { rule: Rule; onChanged: () => Pro
 			await refresh();
 		});
 	}
+	async function loadGenerationDates() {
+		// Even a single-weekday rule reaches its first 52 occurrences within 52 weeks.
+		const [{ occurrences }, { classes }] = await Promise.all([
+			api.schedules.preview({ scheduleId: rule.id, from: rule.starts_on, through: addDays(rule.starts_on, MAX_GENERATION_COUNT * 7) }),
+			api.classes.list({ range: everyClass }),
+		]);
+		return occurrences.slice(0, MAX_GENERATION_COUNT).map((occurrence) => {
+			if (occurrence.skipped) return "skipped";
+			const linked = classes.filter((lesson) => lesson.schedule_id === rule.id && lesson.generated_for_date === occurrence.date);
+			// ClassKit deduplicates by both generated date and actual start instant.
+			if (linked.some((lesson) => Date.parse(lesson.starts_at) === Date.parse(occurrence.starts_at))) return "existing";
+			return linked.length ? "moved" : "free";
+		});
+	}
+
 	const setPaused = () =>
 		run(async () => {
-			if (paused) await api.schedules.update({ scheduleId: rule.id, status: "active" });
-			else await api.schedules.pause(rule.id);
+			if (paused) {
+				const dates = await loadGenerationDates();
+				if (dates[0] === "free" || dates[0] === "moved") throw new Problem("errors.resumeWouldGenerate");
+				await api.schedules.update({ scheduleId: rule.id, status: "active", generationCount: 1 });
+			} else await api.schedules.pause(rule.id);
 			toast(t(paused ? "weekly.resumed" : "weekly.pausedNow"));
 			await onChanged();
 		});
@@ -95,9 +115,11 @@ export function RuleCard({ rule, onChanged }: { rule: Rule; onChanged: () => Pro
 				<button type="button" className={buttonClass()} disabled={busy} onClick={() => void setPaused()}>
 					{t(paused ? "weekly.resume" : "weekly.pause")}
 				</button>
-				<button type="button" className={buttonClass("bad")} disabled={!data} onClick={() => setDialog("delete")}>
-					{t("weekly.delete")}
-				</button>
+				{canDelete && (
+					<button type="button" className={buttonClass("bad")} disabled={!data} onClick={() => setDialog("delete")}>
+						{t("weekly.delete")}
+					</button>
+				)}
 			</div>
 			<FailureLine failure={failure} />
 			{dialog === "generate" && (
@@ -107,11 +129,17 @@ export function RuleCard({ rule, onChanged }: { rule: Rule; onChanged: () => Pro
 					submit="weekly.create"
 					onClose={close}
 					onSubmit={async (form) => {
-						const made = await api.schedules.generate({ scheduleId: rule.id, generationCount: Number(form.get("count")) });
+						const count = Number(form.get("count"));
+						const dates = await loadGenerationDates();
+						let remaining = count;
+						const index = dates.findIndex((date) => date === "free" && --remaining === 0);
+						if (index < 0) throw new Problem("errors.generationLimit");
+						if (dates.slice(0, index).includes("moved")) throw new Problem("errors.generationMoved");
+						const made = await api.schedules.generate({ scheduleId: rule.id, generationCount: index + 1 });
 						await refresh();
 						return t("weekly.made", { n: made.created_count });
 					}}>
-					<TextField label={t("weekly.howMany")} name="count" wide type="number" min={1} max={MOST_AT_ONCE} required defaultValue={DEFAULT_MORE} />
+					<TextField label={t("weekly.howMany")} name="count" wide type="number" min={1} max={MAX_GENERATION_COUNT} required defaultValue={DEFAULT_MORE} />
 				</FormDialog>
 			)}
 			{dialog === "delete" && data && (

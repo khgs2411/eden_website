@@ -19,6 +19,9 @@ export function withLength(minutes: number, template?: ClassTemplate): Pick<Crea
 	};
 }
 
+/** ClassKit considers at most this many occurrences from the first date. */
+export const MAX_GENERATION_COUNT = 52;
+
 export type Rule = Awaited<ReturnType<ClassKitClient["management"]["schedules"]["list"]>>["schedules"][number];
 
 export const shownRules = (rules: Rule[]) => rules.filter((rule) => rule.status !== "archived");

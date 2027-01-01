@@ -17,10 +17,10 @@ afterAll(() => {
 	else process.env.TZ = deviceZone;
 });
 
-async function openClasses() {
+async function openClasses(permissions = ["classes.update", "classes.create", "classes.publish", "classes.draft", "classes.cancel", "classes.delete", "templates.manage", "schedules.manage"]) {
 	fake.session = fakeSession();
 	fake.canEnter = true;
-	fake.permissions = ["classes.update", "templates.manage", "schedules.manage"];
+	fake.permissions = permissions;
 	await open("#/manage/classes");
 }
 const openRow = () => act(async () => host.querySelector<HTMLButtonElement>("tbody button")!.click());
@@ -167,4 +167,33 @@ test("a date that couldn't be skipped leaves the class", async () => {
 	expect(written()).toEqual(["schedules.skipDate"]);
 	expect(fake.classes).toHaveLength(1);
 	expect(text()).toContain("This account isn't allowed to do that.");
+});
+
+test("class mutations are visible only with their respective permission", async () => {
+	const buttons = () => [...host.querySelectorAll("button")].map((button) => button.textContent);
+	fake.classes = [lessonOf({ id: "draft", status: "draft", starts_at: "2099-06-07T15:30:00.000Z" })];
+	await openClasses(["classes.update"]);
+	await openRow();
+	for (const label of ["New class", "Publish on the site", "Cancel class"]) expect(buttons()).not.toContain(label);
+	expect(buttons()).toContain("Edit");
+
+	fake.classes = [lessonOf({ id: "published", starts_at: "2099-06-07T15:30:00.000Z" })];
+	await openClasses(["classes.update"]);
+	await openRow();
+	expect(buttons()).not.toContain("Return to draft");
+
+	fake.classes = [cancelled];
+	await openClasses(["classes.update", "schedules.manage"]);
+	await act(async () => host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+	await openRow();
+	expect(buttons()).not.toContain("Delete permanently");
+	expect(fake.writes).toEqual([]);
+
+	await openClasses(["classes.update", "classes.delete"]);
+	await act(async () => host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+	await openRow();
+	await press("Delete permanently");
+	expect(input("skip")).toBeNull();
+	await submit();
+	expect(written()).toEqual(["classes.delete"]);
 });

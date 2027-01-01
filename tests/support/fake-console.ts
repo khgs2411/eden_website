@@ -1,5 +1,6 @@
 // The console's side of the fake ClassKit: its lists, what was written to it, and refusals.
 import type { ClassKitClient, ClassTemplate } from "@class-kit/react";
+import { addDays, fromIsrael, weekdayOf } from "../../src/lib/israel-time";
 import type { Lesson } from "../../src/features/manager/classes/class-model";
 
 type Management = ClassKitClient["management"];
@@ -9,7 +10,7 @@ export const consoleDefaults = {
 	classes: [] as Lesson[],
 	templates: [] as ClassTemplate[],
 	schedules: [] as Rule[],
-	/** The dates a weekly time's preview answers with. */
+	/** Explicit skip flags for weekly time previews and generation. */
 	occurrences: [] as { date: string; skipped: boolean }[],
 	/** The saved drafts, by "type:locale", and the published version's id for each. */
 	drafts: {} as Record<string, { revision: number; title: string; content_markdown: string; effective_at: null }>,
@@ -100,20 +101,91 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		return answer as T;
 	};
 	type Answer<Name extends keyof Management["schedules"]> = Awaited<ReturnType<Management["schedules"][Name]>>;
+	function dates(rule: Rule, from: string, through: string) {
+		const occurrences: Answer<"preview">["occurrences"] = [];
+		for (let date = rule.starts_on; date <= (rule.ends_on && rule.ends_on < through ? rule.ends_on : through); date = addDays(date, 1)) {
+			if (date < from || !rule.weekdays.includes(weekdayOf(date))) continue;
+			const starts_at = fromIsrael(date, rule.start_time.slice(0, 5));
+			occurrences.push({
+				date,
+				skipped: state.occurrences.some((item) => item.date === date && item.skipped),
+				starts_at,
+				ends_at: new Date(Date.parse(starts_at) + rule.duration_minutes * 60_000).toISOString(),
+				local_start: rule.start_time,
+				timezone: rule.timezone,
+			});
+		}
+		return occurrences;
+	}
+	function generate(rule: Rule, count: number) {
+		const through = rule.ends_on ?? `${Number(rule.starts_on.slice(0, 4)) + 1}${rule.starts_on.slice(4)}`;
+		let created_count = 0;
+		let existing_count = 0;
+		let skipped_count = 0;
+		for (const occurrence of dates(rule, rule.starts_on, through).slice(0, count)) {
+			if (occurrence.skipped) skipped_count++;
+			else if (state.classes.some((lesson) => lesson.schedule_id === rule.id && lesson.generated_for_date === occurrence.date && lesson.starts_at === occurrence.starts_at)) existing_count++;
+			else {
+				state.classes.push(lessonOf({ id: `generated-${rule.id}-${occurrence.date}`, schedule_id: rule.id, generated_for_date: occurrence.date, starts_at: occurrence.starts_at, ends_at: occurrence.ends_at }));
+				created_count++;
+			}
+		}
+		return { created_count, existing_count, skipped_count };
+	}
 	const schedules: Pick<Management["schedules"], "list" | "preview" | "create" | "update" | "generate" | "pause" | "delete" | "skipDate" | "unskipDate"> = {
 		async list() {
 			return { schedules: [...state.schedules] };
 		},
-		async preview() {
-			return { occurrences: state.occurrences } as Answer<"preview">;
+		async preview(input) {
+			return { occurrences: dates(state.schedules.find((rule) => rule.id === input.scheduleId)!, input.from, input.through) };
 		},
-		create: (input) => noted<Answer<"create">>("schedules.create", input, { generation: { created_count: input.generationCount } }),
-		update: (input) => noted<Answer<"update">>("schedules.update", input),
-		generate: (input) => noted<Answer<"generate">>("schedules.generate", input, { created_count: input.generationCount }),
-		pause: (scheduleId) => noted<Answer<"pause">>("schedules.pause", scheduleId),
+		async create(input) {
+			write("schedules.create", input);
+			const schedule = ruleOf({
+				id: `schedule-${state.schedules.length + 1}`,
+				template_id: input.templateId,
+				name: input.name,
+				status: input.status,
+				recurrence_type: input.recurrenceType,
+				weekdays: input.weekdays,
+				starts_on: input.startsOn,
+				ends_on: input.endsOn ?? null,
+				start_time: input.startTime,
+				duration_minutes: input.durationMinutes,
+				timezone: input.timezone,
+			});
+			state.schedules.push(schedule);
+			const generation = schedule.status === "active" ? generate(schedule, input.generationCount ?? 8) : null;
+			return { schedule, generation } as Answer<"create">;
+		},
+		async update(input) {
+			write("schedules.update", input);
+			const schedule = state.schedules.find((rule) => rule.id === input.scheduleId)!;
+			if (input.status) schedule.status = input.status;
+			const generation = schedule.status === "active" ? generate(schedule, input.generationCount ?? 8) : null;
+			return { schedule, generation } as Answer<"update">;
+		},
+		async generate(input) {
+			write("schedules.generate", input);
+			return generate(state.schedules.find((rule) => rule.id === input.scheduleId)!, input.generationCount);
+		},
+		async pause(scheduleId) {
+			write("schedules.pause", scheduleId);
+			const schedule = state.schedules.find((rule) => rule.id === scheduleId)!;
+			schedule.status = "paused";
+			return { schedule };
+		},
 		delete: (scheduleId) => noted<Answer<"delete">>("schedules.delete", scheduleId),
-		skipDate: (input) => noted<Answer<"skipDate">>("schedules.skipDate", input),
-		unskipDate: (input) => noted<Answer<"unskipDate">>("schedules.unskipDate", input),
+		async skipDate(input) {
+			write("schedules.skipDate", input);
+			state.occurrences.push({ date: input.date, skipped: true });
+			return {} as Answer<"skipDate">;
+		},
+		async unskipDate(input) {
+			write("schedules.unskipDate", input);
+			state.occurrences = state.occurrences.filter((occurrence) => occurrence.date !== input.date);
+			return {} as Answer<"unskipDate">;
+		},
 	};
 
 	type Documents = Management["productDocuments"];
@@ -200,6 +272,8 @@ export function ruleOf(fields: Partial<Rule> & { id: string }) {
 		template_id: "bachata",
 		name: "Bachata",
 		status: "active",
+		recurrence_type: "weekly",
+		timezone: "Asia/Jerusalem",
 		weekdays: [0],
 		starts_on: "2099-01-04",
 		ends_on: null,
