@@ -17,32 +17,60 @@ export function CustomersScreen() {
 	const [revision, setRevision] = useState(0);
 	function saved(customer: Customer) {
 		setSelected(customer);
-		setRevision(value => value + 1);
+		setRevision((value) => value + 1);
 	}
-	return <>
-		<Panes onBack={() => setSelected(undefined)} list={
-			<>
-				<div className="flex flex-wrap items-center justify-between gap-3">
-					<h1 className="font-display text-[2.1rem] leading-tight font-bold">{t("customers.title")}</h1>
-					{canWrite && <button type="button" className={buttonClass("go")} onClick={() => setDialog("create")}>{t("customers.new")}</button>}
-				</div>
-				<CustomerList key={revision} selected={selected?.customerId} onSelect={setSelected} />
-			</>
-		} detail={selected && <>
-			{canWrite && <div className="mb-4 flex flex-wrap gap-2">
-				<button type="button" className={buttonClass()} onClick={() => setDialog("edit")}>{t("edit")}</button>
-				<button type="button" className={buttonClass()} onClick={() => setDialog("status")}>{t(selected.status === "active" ? "customers.deactivate" : "customers.reactivate")}</button>
-			</div>}
-			<CustomerDetail customer={selected} />
-		</>} />
-		{(dialog === "create" || dialog === "edit") && <CustomerForm customer={dialog === "edit" ? selected : undefined} onSaved={saved} onClose={() => setDialog(null)} />}
-		{dialog === "status" && selected && <FormDialog title={t(selected.status === "active" ? "customers.deactivate" : "customers.reactivate")}
-			text={selected.status === "active" ? t("customers.deactivateText") : undefined} submit={selected.status === "active" ? "customers.deactivate" : "customers.reactivate"}
-			onClose={() => setDialog(null)} onSubmit={async () => {
-				const api = client!.management.customers;
-				const result = await (selected.status === "active" ? api.deactivate(selected.customerId) : api.reactivate(selected.customerId));
-				saved(result.customer);
-				return t("customers.saved");
-			}} />}
-	</>;
+	return (
+		<>
+			<Panes
+				onBack={() => setSelected(undefined)}
+				list={
+					<>
+						<div className="flex flex-wrap items-center justify-between gap-3">
+							<h1 className="font-display text-[2.1rem] leading-tight font-bold">{t("customers.title")}</h1>
+							{canWrite && (
+								<button type="button" className={buttonClass("go")} onClick={() => setDialog("create")}>
+									{t("customers.new")}
+								</button>
+							)}
+						</div>
+						<CustomerList key={revision} selected={selected?.customerId} onSelect={setSelected} />
+					</>
+				}
+				detail={
+					selected && (
+						<>
+							{canWrite && (
+								<div className="mb-4 flex flex-wrap gap-2">
+									<button type="button" className={buttonClass()} onClick={() => setDialog("edit")}>
+										{t("edit")}
+									</button>
+									<button type="button" className={buttonClass()} onClick={() => setDialog("status")}>
+										{t(selected.status === "active" ? "customers.deactivate" : "customers.reactivate")}
+									</button>
+								</div>
+							)}
+							<CustomerDetail customer={selected} />
+						</>
+					)
+				}
+			/>
+			{(dialog === "create" || dialog === "edit") && (
+				<CustomerForm customer={dialog === "edit" ? selected : undefined} onSaved={saved} onClose={() => setDialog(null)} />
+			)}
+			{dialog === "status" && selected && (
+				<FormDialog
+					title={t(selected.status === "active" ? "customers.deactivate" : "customers.reactivate")}
+					text={selected.status === "active" ? t("customers.deactivateText") : undefined}
+					submit={selected.status === "active" ? "customers.deactivate" : "customers.reactivate"}
+					onClose={() => setDialog(null)}
+					onSubmit={async () => {
+						const api = client!.management.customers;
+						const result = await (selected.status === "active" ? api.deactivate(selected.customerId) : api.reactivate(selected.customerId));
+						saved(result.customer);
+						return t("customers.saved");
+					}}
+				/>
+			)}
+		</>
+	);
 }

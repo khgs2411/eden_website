@@ -2,6 +2,9 @@
 import type { ApiErrorCode } from "@class-kit/react";
 
 const REASONS: Record<string, string> = {
+	walk_in_has_live_registration: "attendance.alreadyRegistered",
+	class_attendance_not_started: "attendance.notStarted",
+	class_lifecycle_not_startable: "attendance.notStartable",
 	class_capacity_full: "requests.full",
 	class_not_registerable: "requests.closed",
 	registration_not_pending: "requests.handledError",

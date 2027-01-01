@@ -1,5 +1,5 @@
 // The console's side of the fake ClassKit: its lists, what was written to it, and refusals.
-import type { ClassKitClient, ClassTemplate, Customer, ManagementRegistrationSummary } from "@class-kit/react";
+import type { ClassKitClient, ClassTemplate, Customer, ManagementRegistrationSummary, ClassParticipant } from "@class-kit/react";
 import { addDays, fromIsrael, weekdayOf } from "../../src/lib/israel-time";
 import type { Lesson } from "../../src/features/manager/classes/class-model";
 
@@ -10,6 +10,7 @@ export const consoleDefaults = {
 	classes: [] as Lesson[],
 	customers: [] as Customer[],
 	registrations: [] as ManagementRegistrationSummary[],
+	participants: [] as ClassParticipant[],
 	templates: [] as ClassTemplate[],
 	schedules: [] as Rule[],
 	/** Explicit skip flags for weekly time previews and generation. */
@@ -38,7 +39,7 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 	}
 
 	function getCustomer(customerId: string) {
-		const customer = state.customers.find(row => row.customerId === customerId);
+		const customer = state.customers.find((row) => row.customerId === customerId);
 		if (!customer) throw Object.assign(new Error("Missing customer"), { code: "not_found" });
 		return customer;
 	}
@@ -50,20 +51,36 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 	const customers: Pick<Management["customers"], "list" | "get" | "create" | "update" | "deactivate" | "reactivate"> = {
 		async list(options = {}) {
 			const search = options.search?.toLowerCase() ?? "";
-			const rows = state.customers.filter(row => (!options.status || row.status === options.status) &&
-				[row.displayName, row.phoneNumber, row.contactEmail].some(value => value?.toLowerCase().includes(search)))
+			const rows = state.customers
+				.filter(
+					(row) =>
+						(!options.status || row.status === options.status) &&
+						[row.displayName, row.phoneNumber, row.contactEmail].some((value) => value?.toLowerCase().includes(search)),
+				)
 				.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
 			const offset = Number(options.cursor ?? 0);
 			const end = offset + (options.limit ?? 100);
 			return { customers: rows.slice(offset, end), nextCursor: end < rows.length ? String(end) : null };
 		},
-		async get(id) { return { customer: getCustomer(id) }; },
+		async get(id) {
+			return { customer: getCustomer(id) };
+		},
 		async create(input) {
 			write("customers.create", input);
 			const now = new Date().toISOString();
-			const customer: Customer = { customerId: "customer-" + (state.customers.length + 1), userId: null, identityStatus: "unlinked",
-				customerOrigin: "manual", status: "active", displayName: input.displayName, phoneNumber: input.phoneNumber ?? null,
-				contactEmail: input.contactEmail ?? null, metadata: input.metadata ?? {}, createdAt: now, updatedAt: now };
+			const customer: Customer = {
+				customerId: "customer-" + (state.customers.length + 1),
+				userId: null,
+				identityStatus: "unlinked",
+				customerOrigin: "manual",
+				status: "active",
+				displayName: input.displayName,
+				phoneNumber: input.phoneNumber ?? null,
+				contactEmail: input.contactEmail ?? null,
+				metadata: input.metadata ?? {},
+				createdAt: now,
+				updatedAt: now,
+			};
 			state.customers.push(customer);
 			return { customer };
 		},
@@ -81,13 +98,22 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		},
 	};
 	function registrationRows(options: { classId?: string; customerId?: string; range?: { start: string; end: string } }, status?: string) {
-		return state.registrations.filter(row => (!status || row.registrationStatus === status) && (!options.customerId || row.customerId === options.customerId)
-			&& (!options.classId || row.classId === options.classId) && (!options.range || (row.createdAt >= options.range.start && row.createdAt < options.range.end)))
-			.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(0, 1000);
+		return state.registrations
+			.filter(
+				(row) =>
+					(!status || row.registrationStatus === status) &&
+					(!options.customerId || row.customerId === options.customerId) &&
+					(!options.classId || row.classId === options.classId) &&
+					(!options.range || (row.createdAt >= options.range.start && row.createdAt < options.range.end)),
+			)
+			.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt))
+			.slice(0, 1000);
 	}
-	function refuse(message: string, code = "bad_request"): never { throw Object.assign(new Error(message), { code }); }
+	function refuse(message: string, code = "bad_request"): never {
+		throw Object.assign(new Error(message), { code });
+	}
 	function approve(row: ManagementRegistrationSummary) {
-		const lesson = state.classes.find(item => item.id === row.classId)!;
+		const lesson = state.classes.find((item) => item.id === row.classId)!;
 		if (registrationRows({ classId: row.classId }, "approved").length >= lesson.capacity) refuse("class_capacity_full");
 		if (lesson.lifecycle_status !== "created" || lesson.status !== "published") refuse("class_not_registerable");
 		if (row.registrationStatus !== "pending" && row.registrationStatus !== "rejected") refuse("registration_not_pending");
@@ -96,15 +122,19 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		return { registration: row };
 	}
 	const registrations: Management["registrations"] = {
-		async listPending(options = {}) { return { registrations: registrationRows(options, "pending") }; },
-		async listRegistered(options = {}) { return { registrations: registrationRows(options, "approved") }; },
+		async listPending(options = {}) {
+			return { registrations: registrationRows(options, "pending") };
+		},
+		async listRegistered(options = {}) {
+			return { registrations: registrationRows(options, "approved") };
+		},
 		async approve(id) {
 			write("registrations.approve", id);
-			return approve(state.registrations.find(row => row.id === id)!);
+			return approve(state.registrations.find((row) => row.id === id)!);
 		},
 		async reject(id) {
 			write("registrations.reject", id);
-			const row = state.registrations.find(row => row.id === id)!;
+			const row = state.registrations.find((row) => row.id === id)!;
 			if (row.registrationStatus !== "pending") refuse("registration_not_pending");
 			row.status = row.registrationStatus = "rejected";
 			row.updatedAt = new Date().toISOString();
@@ -114,9 +144,22 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 			write("registrations.registerCustomer", input);
 			const customer = getCustomer(input.customerId);
 			if (customer.status !== "active") refuse("customer_inactive", "customer_inactive");
-			if (registrationRows(input).some(row => row.registrationStatus === "approved" || row.registrationStatus === "pending")) refuse("already_registered", "conflict");
-			const row = registrationOf({ classId: input.classId, customerId: input.customerId, id: "registration-" + (state.registrations.length + 1), registrationOrigin: "manager",
-				customer: { id: customer.customerId, userId: customer.userId, status: customer.status, displayName: customer.displayName, contactEmail: customer.contactEmail, phoneNumber: customer.phoneNumber } });
+			if (registrationRows(input).some((row) => row.registrationStatus === "approved" || row.registrationStatus === "pending"))
+				refuse("already_registered", "conflict");
+			const row = registrationOf({
+				classId: input.classId,
+				customerId: input.customerId,
+				id: "registration-" + (state.registrations.length + 1),
+				registrationOrigin: "manager",
+				customer: {
+					id: customer.customerId,
+					userId: customer.userId,
+					status: customer.status,
+					displayName: customer.displayName,
+					contactEmail: customer.contactEmail,
+					phoneNumber: customer.phoneNumber,
+				},
+			});
 			const result = approve(row);
 			state.registrations.push(row);
 			return result;
@@ -130,18 +173,105 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 			return { registration: row };
 		},
 		async listHistory(options = {}) {
-			return { registrations: registrationRows(options) };
+			return {
+				registrations: registrationRows(options).filter((row) => row.registrationStatus === "rejected" || row.registrationStatus === "cancelled"),
+			};
+		},
+	};
+	function participant(classId: string, fields: Partial<ClassParticipant>): ClassParticipant {
+		const now = new Date().toISOString();
+		return {
+			id: "participant-" + (state.participants.length + 1),
+			class_id: classId,
+			participant_kind: "registered",
+			customer_id: null,
+			user_id: null,
+			registration_id: null,
+			trial_name: null,
+			trial_contact: null,
+			attendance_status: "absent",
+			created_at: now,
+			updated_at: now,
+			...fields,
+		};
+	}
+	function requireInProgress(classId: string) {
+		if (state.classes.find((row) => row.id === classId)?.lifecycle_status !== "in_progress") refuse("class_attendance_not_started");
+	}
+	const attendance: Pick<Management["attendance"], "listForClass" | "start" | "updateParticipant" | "addCustomerWalkIn" | "addTrial" | "complete"> = {
+		async listForClass(classId) {
+			return { participants: state.participants.filter((row) => row.class_id === classId).map((row) => ({ ...row })) };
+		},
+		async start(classId, input) {
+			write("attendance.start", { classId, ...input });
+			const lesson = state.classes.find((row) => row.id === classId)!;
+			if (lesson.lifecycle_status !== "created" && lesson.lifecycle_status !== "in_progress") refuse("class_lifecycle_not_startable");
+			for (const row of state.participants.filter((row) => row.class_id === classId)) row.attendance_status = input?.defaultAttendanceStatus ?? "absent";
+			for (const row of registrationRows({ classId }, "approved")) {
+				if (!state.participants.some((person) => person.registration_id === row.id))
+					state.participants.push(
+						participant(classId, {
+							registration_id: row.id,
+							customer_id: row.customerId,
+							user_id: row.userId,
+							attendance_status: input?.defaultAttendanceStatus ?? "absent",
+						}),
+					);
+			}
+			return change(classId, { lifecycle_status: "in_progress", registration_open: false });
+		},
+		async updateParticipant(id, input) {
+			write("attendance.updateParticipant", { id, ...input });
+			const row = state.participants.find((person) => person.id === id)!;
+			row.attendance_status = input.attendanceStatus;
+			return { participant: { ...row } };
+		},
+		async addCustomerWalkIn(classId, input) {
+			write("attendance.addCustomerWalkIn", { classId, ...input });
+			requireInProgress(classId);
+			if (
+				registrationRows({ classId, customerId: input.customerId }).some(
+					(row) => row.registrationStatus === "approved" || row.registrationStatus === "pending",
+				)
+			)
+				refuse("walk_in_has_live_registration");
+			const row = participant(classId, {
+				participant_kind: "walk_in",
+				customer_id: input.customerId,
+				attendance_status: input.attendanceStatus ?? "present",
+			});
+			state.participants.push(row);
+			return { participant: row };
+		},
+		async addTrial(classId, input) {
+			write("attendance.addTrial", { classId, ...input });
+			requireInProgress(classId);
+			const row = participant(classId, {
+				participant_kind: "trial",
+				trial_name: input.name,
+				trial_contact: input.contact ?? null,
+				attendance_status: "present",
+			});
+			state.participants.push(row);
+			return { participant: row };
+		},
+		async complete(classId) {
+			write("attendance.complete", classId);
+			requireInProgress(classId);
+			return change(classId, { lifecycle_status: "completed" });
 		},
 	};
 	const classes: Pick<Management["classes"], "list" | "get" | "create" | "update" | "publish" | "draft" | "cancel" | "delete"> = {
 		async get(id) {
-			const lesson = state.classes.find(row => row.id === id)!;
+			const lesson = state.classes.find((row) => row.id === id)!;
 			return { class: { ...lesson, registeredUsersCount: registrationRows({ classId: id }, "approved").length } };
 		},
 		async list(options) {
 			const { start, end } = options!.range!;
 			return {
-				classes: state.classes.filter((lesson) => Date.parse(lesson.starts_at) >= Date.parse(start) && Date.parse(lesson.starts_at) < Date.parse(end)).map(lesson => ({ ...lesson, registeredUsersCount: registrationRows({ classId: lesson.id }, "approved").length })),
+				classes: state.classes
+					.filter((lesson) => Date.parse(lesson.starts_at) >= Date.parse(start) && Date.parse(lesson.starts_at) < Date.parse(end))
+					.map((lesson) => ({ ...lesson, registeredUsersCount: registrationRows({ classId: lesson.id }, "approved").length })),
 			};
 		},
 		async create(input) {
@@ -171,7 +301,7 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		async cancel(classId, input) {
 			write("classes.cancel", { classId, ...input });
 			const now = new Date().toISOString();
-			for (const row of registrationRows({ classId }).filter(row => row.registrationStatus === "pending" || row.registrationStatus === "approved")) {
+			for (const row of registrationRows({ classId }).filter((row) => row.registrationStatus === "pending" || row.registrationStatus === "approved")) {
 				row.registrationStatus = "cancelled";
 				row.status = "rejected";
 				row.cancelledAt = row.updatedAt = now;
@@ -232,9 +362,22 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		let skipped_count = 0;
 		for (const occurrence of dates(rule, rule.starts_on, through).slice(0, count)) {
 			if (occurrence.skipped) skipped_count++;
-			else if (state.classes.some((lesson) => lesson.schedule_id === rule.id && lesson.generated_for_date === occurrence.date && lesson.starts_at === occurrence.starts_at)) existing_count++;
+			else if (
+				state.classes.some(
+					(lesson) => lesson.schedule_id === rule.id && lesson.generated_for_date === occurrence.date && lesson.starts_at === occurrence.starts_at,
+				)
+			)
+				existing_count++;
 			else {
-				state.classes.push(lessonOf({ id: `generated-${rule.id}-${occurrence.date}`, schedule_id: rule.id, generated_for_date: occurrence.date, starts_at: occurrence.starts_at, ends_at: occurrence.ends_at }));
+				state.classes.push(
+					lessonOf({
+						id: `generated-${rule.id}-${occurrence.date}`,
+						schedule_id: rule.id,
+						generated_for_date: occurrence.date,
+						starts_at: occurrence.starts_at,
+						ends_at: occurrence.ends_at,
+					}),
+				);
 				created_count++;
 			}
 		}
@@ -245,7 +388,13 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 			return { schedules: [...state.schedules] };
 		},
 		async preview(input) {
-			return { occurrences: dates(state.schedules.find((rule) => rule.id === input.scheduleId)!, input.from, input.through) };
+			return {
+				occurrences: dates(
+					state.schedules.find((rule) => rule.id === input.scheduleId)!,
+					input.from,
+					input.through,
+				),
+			};
 		},
 		async create(input) {
 			write("schedules.create", input);
@@ -275,7 +424,10 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		},
 		async generate(input) {
 			write("schedules.generate", input);
-			return generate(state.schedules.find((rule) => rule.id === input.scheduleId)!, input.generationCount);
+			return generate(
+				state.schedules.find((rule) => rule.id === input.scheduleId)!,
+				input.generationCount,
+			);
 		},
 		async pause(scheduleId) {
 			write("schedules.pause", scheduleId);
@@ -340,7 +492,7 @@ export function createFakeConsole(state: typeof consoleDefaults) {
 		},
 	};
 
-	return { classes, templates, schedules, productDocuments, product, users, customers, registrations };
+	return { classes, templates, schedules, productDocuments, product, users, customers, registrations, attendance };
 }
 
 export function lessonOf(fields: Partial<Lesson> & { id: string }) {
@@ -393,7 +545,24 @@ export function ruleOf(fields: Partial<Rule> & { id: string }) {
 
 export function registrationOf(overrides: Partial<ManagementRegistrationSummary> = {}): ManagementRegistrationSummary {
 	const now = new Date().toISOString();
-	return { id: "registration", classId: "class", customerId: "customer", userId: null, status: "pending", registrationStatus: "pending",
-		createdAt: now, updatedAt: now, membershipGrantId: null, stockConsumed: 0, approvedAt: null, cancelledAt: null, cancelledByUserId: null,
-		initiatedByUserId: null, approvedByUserId: null, registrationOrigin: "self", user: null, ...overrides };
+	return {
+		id: "registration",
+		classId: "class",
+		customerId: "customer",
+		userId: null,
+		status: "pending",
+		registrationStatus: "pending",
+		createdAt: now,
+		updatedAt: now,
+		membershipGrantId: null,
+		stockConsumed: 0,
+		approvedAt: null,
+		cancelledAt: null,
+		cancelledByUserId: null,
+		initiatedByUserId: null,
+		approvedByUserId: null,
+		registrationOrigin: "self",
+		user: null,
+		...overrides,
+	};
 }

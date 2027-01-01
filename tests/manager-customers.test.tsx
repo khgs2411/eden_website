@@ -2,15 +2,29 @@ import { beforeAll, expect, test } from "bun:test";
 import { act } from "react";
 import type { Customer } from "@class-kit/react";
 import { fake, host, open, press, setupSite, submit, text, type } from "./support/app";
+import { registrationOf } from "./support/fake-console";
 import { fakeSession } from "./support/fake-class-kit";
 import { dom } from "./support/dom";
 
 setupSite();
-beforeAll(async () => { await import("../src/features/manager/console"); });
+beforeAll(async () => {
+	await import("../src/features/manager/console");
+});
 
 function customerOf(id: string, name: string, createdAt: string): Customer {
-	return { customerId: id, displayName: name, createdAt, updatedAt: createdAt, identityStatus: "unlinked",
-		customerOrigin: "manual", status: "active", userId: null, phoneNumber: "0501234567", contactEmail: id + "@example.com", metadata: {} };
+	return {
+		customerId: id,
+		displayName: name,
+		createdAt,
+		updatedAt: createdAt,
+		identityStatus: "unlinked",
+		customerOrigin: "manual",
+		status: "active",
+		userId: null,
+		phoneNumber: "0501234567",
+		contactEmail: id + "@example.com",
+		metadata: {},
+	};
 }
 
 async function openCustomers() {
@@ -22,6 +36,14 @@ async function openCustomers() {
 
 test("customers are listed newest first and searched by contact details, with a detail for the selected row", async () => {
 	fake.customers = [customerOf("a", "Alice", "2025-01-01"), customerOf("b", "Bob", "2025-01-02")];
+	fake.registrations = [
+		registrationOf({
+			customerId: "a",
+			registrationStatus: "approved",
+			status: "approved",
+			class: { id: "class", name: "Upcoming class", startsAt: "2099-01-01T15:00:00Z", temporalStatus: "upcoming", registrationOpen: true },
+		}),
+	];
 	await openCustomers();
 	expect(host.querySelector("tbody")?.textContent).toContain("Bob");
 	expect(host.querySelector("tbody button")?.textContent).toBe("Bob");
@@ -34,6 +56,7 @@ test("customers are listed newest first and searched by contact details, with a 
 	await press("Alice");
 	expect(text()).toContain("a@example.com");
 	expect(text()).toContain("No account");
+	expect(text()).toContain("Upcoming class");
 	expect(text()).not.toContain("New customer");
 });
 

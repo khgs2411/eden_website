@@ -28,18 +28,41 @@ export function CustomerList({ selected, onSelect, activeOnly = false }: { selec
 	const { data, failure, retry } = useLoad(load);
 	return (
 		<>
-			<input type="search" className={control + " mt-4"} aria-label={t("customers.search")} placeholder={t("customers.search")} value={search}
-				onChange={(event) => { setSearch(event.target.value); setPages(1); }} />
+			<input
+				type="search"
+				className={control + " mt-4"}
+				aria-label={t("customers.search")}
+				placeholder={t("customers.search")}
+				value={search}
+				onChange={(event) => {
+					setSearch(event.target.value);
+					setPages(1);
+				}}
+			/>
 			{!data && !failure && <Loading />}
 			{failure && <Failed message={t(failure)} onRetry={retry} />}
 			{data && !data.customers.length && <Empty title={t("customers.empty")}>{null}</Empty>}
-			{data && !!data.customers.length && <Table rows={data.customers.map(customer => ({ ...customer, id: customer.customerId }))}
-				selected={selected} onSelect={onSelect} columns={[
-					{ key: "name", label: t("fields.name"), cell: customer => customer.displayName },
-					{ key: "phone", label: t("customers.phone"), cell: customer => <bdi>{customer.phoneNumber}</bdi> },
-					{ key: "status", label: t("state"), cell: customer => <Tag tone={customer.status === "active" ? "plain" : "dash"}>{t("customers." + customer.status)}</Tag> },
-				]} />}
-			{data?.cursor && <button type="button" className={buttonClass() + " mt-4"} onClick={() => setPages(pages + 1)}>{t("customers.more")}</button>}
+			{data && !!data.customers.length && (
+				<Table
+					rows={data.customers.map((customer) => ({ ...customer, id: customer.customerId }))}
+					selected={selected}
+					onSelect={onSelect}
+					columns={[
+						{ key: "name", label: t("fields.name"), cell: (customer) => customer.displayName },
+						{ key: "phone", label: t("customers.phone"), cell: (customer) => <bdi>{customer.phoneNumber}</bdi> },
+						{
+							key: "status",
+							label: t("state"),
+							cell: (customer) => <Tag tone={customer.status === "active" ? "plain" : "dash"}>{t("customers." + customer.status)}</Tag>,
+						},
+					]}
+				/>
+			)}
+			{data?.cursor && (
+				<button type="button" className={buttonClass() + " mt-4"} onClick={() => setPages(pages + 1)}>
+					{t("customers.more")}
+				</button>
+			)}
 		</>
 	);
 }

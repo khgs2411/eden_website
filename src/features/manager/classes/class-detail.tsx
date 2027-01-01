@@ -8,10 +8,12 @@ import { dayMonth, weekday } from "../dates";
 import { FailureLine } from "../failure-line";
 import { Check, TextField } from "../fields";
 import { FormDialog } from "../form-dialog";
+import { usePendingCountRefresh } from "../requests/pending-count";
 import { useAction } from "../use-action";
 import { useToast } from "../use-toast";
 import { ClassForm } from "./class-form";
 import { isOpen, stateOf, type Lesson } from "./class-model";
+import { Attendance } from "./attendance";
 import { Roster } from "./roster";
 import { ClassTag } from "./class-tag";
 
@@ -22,6 +24,7 @@ export function ClassDetail({ lesson, onChanged, onDeleted }: { lesson: Lesson; 
 	const { client, capabilities } = useProductContext();
 	const { classes, schedules } = client!.management;
 	const toast = useToast();
+	const refreshPending = usePendingCountRefresh();
 	const { busy, failure, run } = useAction();
 	const [dialog, setDialog] = useState<Dialog>(null);
 	const heading = useRef<HTMLHeadingElement>(null);
@@ -106,7 +109,10 @@ export function ClassDetail({ lesson, onChanged, onDeleted }: { lesson: Lesson; 
 				)}
 			</div>
 			<FailureLine failure={failure} />
-			{capabilities.permissions.includes("registrations.manage") && <Roster lesson={lesson} onChanged={onChanged} />}
+			{capabilities.permissions.includes("attendance.manage") && lesson.status === "published" && <Attendance lesson={lesson} onChanged={onChanged} />}
+			{capabilities.permissions.includes("registrations.manage") &&
+				(!capabilities.permissions.includes("attendance.manage") ||
+					(lesson.lifecycle_status !== "in_progress" && lesson.lifecycle_status !== "completed")) && <Roster lesson={lesson} onChanged={onChanged} />}
 			{dialog === "edit" && <ClassForm lesson={lesson} onSaved={onChanged} onClose={close} />}
 			{dialog === "cancel" && (
 				<FormDialog
@@ -118,7 +124,7 @@ export function ClassDetail({ lesson, onChanged, onDeleted }: { lesson: Lesson; 
 					onSubmit={async (data) => {
 						const reason = String(data.get("reason")).trim();
 						await classes.cancel(lesson.id, { reason: reason || null, exposeReasonToUsers: data.has("show") });
-						await onChanged();
+						await Promise.all([onChanged(), refreshPending()]);
 						return t("classes.cancelled");
 					}}>
 					<TextField label={t("classes.reason")} name="reason" wide />

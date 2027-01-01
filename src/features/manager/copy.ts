@@ -3,6 +3,21 @@ import i18n from "@/i18n";
 
 const copy = {
 	he: {
+		attendance: {
+			title: "נוכחות",
+			open: "פתיחת נוכחות",
+			finish: "סיום נוכחות",
+			walkIn: "הגיע/ה בלי הרשמה",
+			trial: "שיעור ניסיון",
+			present: "נכח/ה",
+			empty: "עוד אין משתתפים",
+			contact: "פרטי קשר (לא חובה)",
+			finishText: "סיום נוכחות הוא סופי. עדיין אפשר לתקן סימוני נוכחות.",
+			finished: "הנוכחות הסתיימה",
+			notStartable: "לא ניתן לפתוח נוכחות",
+			alreadyRegistered: "הלקוח/ה כבר רשום/ה",
+			notStarted: "הנוכחות טרם נפתחה",
+		},
 		requests: {
 			title: "בקשות הרשמה",
 			waiting: "מחכות",
@@ -241,6 +256,21 @@ const copy = {
 		},
 	},
 	en: {
+		attendance: {
+			title: "Attendance",
+			open: "Open attendance",
+			finish: "Finish attendance",
+			walkIn: "Add walk-in",
+			trial: "Trial class",
+			present: "Present",
+			empty: "No participants yet",
+			contact: "Contact (optional)",
+			finishText: "Finishing attendance is permanent. You can still correct marks.",
+			finished: "Attendance finished",
+			notStartable: "Attendance cannot be opened",
+			alreadyRegistered: "The customer already has a registration",
+			notStarted: "Attendance has not started",
+		},
 		requests: {
 			title: "Registration requests",
 			waiting: "Waiting",
@@ -483,6 +513,21 @@ const copy = {
 		},
 	},
 	ru: {
+		attendance: {
+			title: "Посещаемость",
+			open: "Открыть посещаемость",
+			finish: "Завершить посещаемость",
+			walkIn: "Добавить без записи",
+			trial: "Пробное занятие",
+			present: "Присутствует",
+			empty: "Пока нет участников",
+			contact: "Контакт (необязательно)",
+			finishText: "Завершение окончательно. Отметки можно исправить.",
+			finished: "Посещаемость завершена",
+			notStartable: "Нельзя открыть посещаемость",
+			alreadyRegistered: "Клиент уже записан",
+			notStarted: "Посещаемость ещё не открыта",
+		},
 		requests: {
 			title: "Заявки на запись",
 			waiting: "Ожидают",
