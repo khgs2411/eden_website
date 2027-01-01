@@ -11,6 +11,7 @@ import { useDocument } from "@/features/documents/use-document";
 import { openPage, pageHref } from "@/lib/page";
 import { cn } from "@/lib/utils";
 import { rememberAccountSignIn, takeAccountSignIn } from "./oauth-return";
+import { PASSWORD_MIN_LENGTH } from "./password-rules";
 
 type Tab = "signin" | "signup";
 type Problem = "termsRequired" | "emailTaken" | "wrongCredentials" | "failed";
@@ -21,7 +22,6 @@ const problemsByMessage: Record<string, Problem> = {
 	"Invalid login credentials": "wrongCredentials",
 };
 
-const passwordMinLength = 8;
 
 export function AuthPage() {
 	const { t } = useTranslation();
@@ -179,7 +179,7 @@ export function AuthPage() {
 										autoComplete={signingUp ? "new-password" : "current-password"}
 										dir="ltr"
 										required
-										minLength={signingUp ? passwordMinLength : undefined}
+										minLength={signingUp ? PASSWORD_MIN_LENGTH : undefined}
 										value={password}
 										onChange={(event) => setPassword(event.target.value)}
 									/>

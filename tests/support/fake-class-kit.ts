@@ -16,6 +16,11 @@ export function createFakeClassKit() {
 		failure: null as string | Error | null,
 		revoked: false,
 		calls: [] as string[],
+		/** The token in the address bar when the page opens from the emailed link. */
+		resetToken: null as string | null,
+		resetRequests: [] as Parameters<ClassKitClient["auth"]["requestPasswordReset"]>[0][],
+		resetAnswer: "sent" as Awaited<ReturnType<ClassKitClient["auth"]["requestPasswordReset"]>>["status"],
+		completeAnswer: "password_reset" as Awaited<ReturnType<ClassKitClient["auth"]["completePasswordReset"]>>["status"],
 		profile: { display_name: "Dana" as string | null, phone_number: null as string | null, metadata: {} as Record<string, unknown> },
 		profileSaveFails: false,
 		/** The published version of each document by language; a missing one is unpublished. */
@@ -48,11 +53,25 @@ export function createFakeClassKit() {
 		setSession(fakeSession());
 		return { error: null };
 	}
-	const auth: Pick<ClassKitClient["auth"], "signIn" | "signUp" | "signInWithGoogle" | "signOut"> = {
+	const auth: Pick<ClassKitClient["auth"], "signIn" | "signUp" | "signInWithGoogle" | "signOut" | "requestPasswordReset" | "completePasswordReset" | "takePasswordResetToken"> = {
 		signIn: (email) => enter(`signIn ${email}`),
 		signUp: (email) => enter(`signUp ${email}`),
 		signInWithGoogle: () => enter("google"),
+		async requestPasswordReset(input) {
+			state.resetRequests.push(input);
+			return { status: state.resetAnswer };
+		},
+		async completePasswordReset() {
+			state.calls.push("completePasswordReset");
+			return { status: state.completeAnswer };
+		},
+		takePasswordResetToken() {
+			const token = state.resetToken;
+			state.resetToken = null;
+			return token;
+		},
 		async signOut() {
+			state.calls.push("signOut");
 			setSession(null);
 			return { error: null };
 		},
